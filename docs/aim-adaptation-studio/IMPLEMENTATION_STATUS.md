@@ -4,7 +4,7 @@
 
 ## Session Info
 
-- **Last Updated:** 2026-12-26 (Phase 6 AI Coach Integration completed)
+- **Last Updated:** 2026-12-26 (All 7 Roadmap Phases Complete)
 - **Branch:** `feat/aim-adaptation-studio-foundation` (branched from `main` at `e1a0728`)
 - **Merged to `main`:** No (never merge without explicit user instruction)
 
@@ -26,35 +26,38 @@
 ### 5. Phase 5 — Experiment & Adaptation Engine Expansion (`0de5d37`) — Complete
 - `buildCandidateComparisons`, `buildLearningCurve`, `evaluateRetentionDue`, expanded scenarios (`switching_med_v1`, `tactical_peek_long_v1`), multi-block `ABBA` comparison runner UI, learning-curve table, and retention-due status banner.
 
-### 6. Phase 6 — AI Coach Integration (Current Commit)
-- `lib/sensitivity/coach-guardrails.ts` — pure prompt builder, JSON response schema (`AI_COACH.md`), prior observation/recommendation memory builder, and deterministic server-side guardrail verifier (`verifyAndNormalizeCoachResponse`: downgrades disallowed outcomes to `HOLD`, clamps confidence ceiling, strips fabricated `evidenceRefs`, guarantees `uncertaintyFactors`).
-- `lib/sensitivity/coach.ts` — reuses existing `generateCoachText` from `lib/ai/coach.ts` (zero duplicated provider code) with SHA-256 input hashing and prompt version tracking.
-- `lib/sensitivity/repository.ts` — added `listObservations(profileId)`.
-- `app/api/studio/coach/route.ts` — `GET` persisted history and `POST` analysis with `aiEnabled()` guard, owner isolation, deterministic brief construction, and immutable persistence into `aim_observations` + `aim_recommendations`.
-- `components/studio/CoachPanel.tsx` & `StudioDashboard.tsx` — **`AI Coach`** tab displaying `TRAIN` / `TUNE` / `ADAPT` / `HOLD`, confidence ceiling, rationale, rejected alternatives, uncertainty factors, targeted questions, next experiment proposal, action items, and guardrail audit notes.
-- `lib/sensitivity/studio-client.ts` — added `fetchStudioCoachHistory` and `requestStudioCoachAnalysis`.
-- `lib/sensitivity/__tests__/coach.test.ts` — unit tests covering disallowed `TUNE` downgrade, confidence clamping, fabricated `evidenceRefs` stripping, and malformed response rejection.
+### 6. Phase 6 — AI Coach Integration (`155cf27`) — Complete
+- `lib/sensitivity/coach-guardrails.ts` (prompt, schema, memory, deterministic guardrail verifier), `lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts`, `listObservations`, `/api/studio/coach`, `CoachPanel.tsx`, and guardrail tests.
+
+### 7. Phase 7 — Real-Game Contextual Validation (Current Commit)
+- `lib/sensitivity/validation-context.ts` — pure `summarizeMatchContext` helper computing contextual HS%, ADR, K/D, ACS, Net RR with hard-coded `causalClaimAllowed: false` and explicit non-causal disclaimer.
+- `app/api/studio/validation/route.ts` — `GET` / `POST` / `PATCH` lifecycle reusing `loadPlayerBundle` from `lib/valorant/client.ts` (owner isolation, optional linked Riot ID, `sync_matches`, `update_notes`, `complete`, `cancel`).
+- `components/studio/ValidationPanel.tsx` & `StudioDashboard.tsx` — **`Validation`** tab clearly labeling HenrikDev match context as non-causal correlation only.
+- `lib/sensitivity/__tests__/validation-context.test.ts` — unit test covering contextual means, empty-match state, and `causalClaimAllowed: false`.
 
 ## Verification Results
 
-- **`npm test`:** Passed (`18/18` — 16 domain/lab/experiment/coach/repository tests + 2 HTTP route integration test suites).
+- **`npm test`:** Passed (`19/19` — 17 domain/lab/experiment/coach/validation/repository tests + 2 HTTP route integration test suites).
 - **`npm run lint`:** Passed (`0 errors, 6 pre-existing warnings` in untouched `components/ValorantMedia.tsx` and `lib/gemini/generate.ts`; `0 warnings` in all new/changed files).
-- **`npm run build`:** Passed (Next.js `16.3.1` Turbopack production build; `/`, `/review`, `/studio`, and all `/api/studio/*` routes including `/api/studio/coach` compiled cleanly).
+- **`npm run build`:** Passed (Next.js `16.3.1` Turbopack production build; `/`, `/review`, `/studio`, and all 6 `/api/studio/*` routes compiled cleanly).
 
 ## Known Issues & Limitations
 
-- Phase 7 real-game contextual HenrikDev validation lifecycle is not yet implemented.
-- Physical mouse Pointer Lock calibration requires manual verification in a desktop browser.
-- Live AI coach generation requires at least one configured provider key (e.g., `GEMINI_API_KEY` or `GROQ_API_KEY`) in `.env.local`.
+- Manual browser QA recommended for:
+  - Physical mouse Pointer Lock 360° calibration check in a desktop browser.
+  - End-to-end live AI Coach call (requires `GEMINI_API_KEY` or fallback key in `.env.local`).
+  - Live HenrikDev validation sync (requires `HENRIK_DEV_API_KEY` and an optionally linked Riot ID).
+- All numerical thresholds remain uncalibrated experimental defaults pending real player telemetry.
+- Branch `feat/aim-adaptation-studio-foundation` has NOT been merged into `main` (awaiting user review/PR decision).
 
 ## Remaining Roadmap
 
-- **Phase 7:** Real-game contextual HenrikDev validation lifecycle UI & API.
+All 7 planned roadmap phases are complete.
 
 ## Exact Next Task
 
-**Phase 7 — Real-Game Contextual Validation:**
-1. Add `app/api/studio/validation/route.ts` (`GET`, `POST`, `PATCH`) connecting a profile's optional `linkedRiotId` + `linkedRegion` to existing HenrikDev match loading (`lib/valorant/client.ts`) with strict non-causal framing (`causalClaimAllowed: false` and explicit disclaimer).
-2. Store validation windows, sampled match IDs, contextual summary aggregates (`headshotPercentMean`, `adrMean`, `kdMean`, `acsMean`, `netRr`), and player post-match notes in `aim_validation_periods`.
-3. Add `components/studio/ValidationPanel.tsx` and wire a **`Validation`** tab into `StudioDashboard.tsx` displaying active/completed validation periods clearly labeled as contextual correlation only.
-4. Add unit/integration tests for validation period lifecycle and non-causal flags, run `npm test`, `npm run lint`, and `npm run build`, update this file, and commit.
+**Post-Milestone Polish / QA (when requested):**
+1. Manual interactive browser QA of `/studio` across all 4 themes (`crimson`, `ion`, `protocol`, `radiant`) and 3D Pointer Lock calibration.
+2. Expand HTTP route integration tests to cover `/api/studio/coach` (mocked) and `/api/studio/validation`.
+3. Calibrate experimental thresholds using real collected session logs.
+4. Open a pull request from `feat/aim-adaptation-studio-foundation` → `main` when ready to review and merge.

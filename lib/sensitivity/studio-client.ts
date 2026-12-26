@@ -23,6 +23,7 @@ import type {
   SubjectiveObjectiveTension,
   TrialRecord,
   TrialTelemetry,
+  ValidationPeriod,
 } from "@/lib/sensitivity/types";
 
 export type StudioProfile = Omit<PlayerProfile, "ownerKeyHash">;
@@ -266,4 +267,41 @@ export function requestStudioCoachAnalysis(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function fetchValidationPeriods(profileId: string) {
+  return requestJson<{
+    ok: true;
+    linkedRiotId: string | null;
+    linkedRegion: RiotRegionCode | null;
+    periods: ValidationPeriod[];
+  }>(`/api/studio/validation?profileId=${encodeURIComponent(profileId)}`);
+}
+
+export function createValidationPeriod(payload: {
+  profileId: string;
+  sensitivityConfigId?: string | null;
+  recommendationId?: string | null;
+  postMatchNotes?: string | null;
+}) {
+  return requestJson<{ ok: true; period: ValidationPeriod }>("/api/studio/validation", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateValidationPeriod(payload: {
+  profileId: string;
+  periodId: string;
+  action: "sync_matches" | "update_notes" | "complete" | "cancel";
+  postMatchNotes?: string | null;
+  includePriorRecent?: boolean;
+}) {
+  return requestJson<{ ok: true; period: ValidationPeriod; warnings?: string[] }>(
+    "/api/studio/validation",
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
 }

@@ -51,7 +51,9 @@ Estimated progression across focused sessions.
 - [x] Build `components/studio/CoachPanel.tsx` and wire **`AI Coach`** tab into `StudioDashboard.tsx`.
 - [x] Add guardrail unit tests (`lib/sensitivity/__tests__/coach.test.ts`).
 
-## Phase 7 — Real-Game Contextual Validation
-- [ ] Connect optional linked Riot ID to existing HenrikDev client (`lib/valorant/*`).
-- [ ] Create validation period lifecycle (create, attach matches, post-match subjective check-in, close).
-- [ ] Display contextual match trend clearly labeled as non-causal alongside lab retention data.
+## Phase 7 — Real-Game Contextual Validation *(Complete)*
+- [x] Connect optional linked Riot ID to existing HenrikDev client (`lib/valorant/client.ts`) via `app/api/studio/validation/route.ts`.
+- [x] Add pure non-causal aggregator (`lib/sensitivity/validation-context.ts`, `causalClaimAllowed: false`).
+- [x] Implement validation period lifecycle (`GET`, `POST`, `PATCH`: `sync_matches`, `update_notes`, `complete`, `cancel`) persisted in `aim_validation_periods`.
+- [x] Build `components/studio/ValidationPanel.tsx` and wire **`Validation`** tab into `StudioDashboard.tsx` clearly labeled as contextual correlation only.
+- [x] Add unit tests (`lib/sensitivity/__tests__/validation-context.test.ts`).
