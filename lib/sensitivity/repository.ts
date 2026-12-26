@@ -665,6 +665,47 @@ export function createAimRepository(database: Database.Database) {
     }));
   }
 
+  function listObservations(profileId: string): AiObservation[] {
+    const rows = database
+      .prepare<
+        [string],
+        {
+          id: string;
+          profile_id: string;
+          session_id: string | null;
+          model: string;
+          prompt_version: string;
+          input_hash: string;
+          observation_json: string;
+          created_at: number;
+        }
+      >("SELECT * FROM aim_observations WHERE profile_id = ? ORDER BY created_at DESC")
+      .all(profileId);
+    return rows.map((row) => {
+      const payload = parseJson<
+        Pick<
+          AiObservation,
+          | "summary"
+          | "hypotheses"
+          | "tensions"
+          | "targetedQuestions"
+          | "uncertaintyFactors"
+          | "evidenceRefs"
+        >
+      >(row.observation_json, "aim_observations.observation_json");
+      return {
+        id: row.id,
+        profileId: row.profile_id,
+        sessionId: row.session_id,
+        model: row.model,
+        promptVersion: row.prompt_version,
+        inputHash: row.input_hash,
+        ...payload,
+        createdAt: row.created_at,
+      };
+    });
+  }
+
   function insertObservation(observation: AiObservation): void {
     const payload = {
       summary: observation.summary,
@@ -842,6 +883,7 @@ export function createAimRepository(database: Database.Database) {
     listTrialsForSession,
     insertSubjectiveReport,
     listSubjectiveReports,
+    listObservations,
     insertObservation,
     insertRecommendation,
     listRecommendations,

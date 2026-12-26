@@ -1,7 +1,9 @@
 import type { AdaptationState } from "@/lib/sensitivity/types";
+import type { CoachActionItem } from "@/lib/sensitivity/coach-guardrails";
 import type { LearningCurvePoint } from "@/lib/sensitivity/experiments";
 import type { CandidateComparisonInput, EvidenceGateResult } from "@/lib/sensitivity/recommendations";
 import type {
+  AiObservation,
   AimMode,
   BlockRole,
   DistanceBand,
@@ -10,6 +12,7 @@ import type {
   ExperimentSession,
   HardwareConfig,
   PlayerProfile,
+  Recommendation,
   RiotRegionCode,
   ScenarioCellSummary,
   SensitivityConfig,
@@ -237,4 +240,30 @@ export function fetchStudioSummary(
   if (sensitivityConfigId) params.set("sensitivityConfigId", sensitivityConfigId);
   if (candidateConfigId) params.set("candidateConfigId", candidateConfigId);
   return requestJson<StudioSummaryPayload>(`/api/studio/summary?${params.toString()}`);
+}
+
+export function fetchStudioCoachHistory(profileId: string) {
+  return requestJson<{
+    ok: true;
+    aiEnabled: boolean;
+    observations: AiObservation[];
+    recommendations: Recommendation[];
+  }>(`/api/studio/coach?profileId=${encodeURIComponent(profileId)}`);
+}
+
+export function requestStudioCoachAnalysis(payload: {
+  profileId: string;
+  sensitivityConfigId?: string | null;
+  candidateConfigId?: string | null;
+}) {
+  return requestJson<{
+    ok: true;
+    observation: AiObservation;
+    recommendation: Recommendation;
+    actionItems: CoachActionItem[];
+    guardrailNotes: string[];
+  }>("/api/studio/coach", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

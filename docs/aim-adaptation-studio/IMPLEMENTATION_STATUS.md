@@ -4,7 +4,7 @@
 
 ## Session Info
 
-- **Last Updated:** 2026-12-26 (Phase 5 Experiment & Adaptation Engine Expansion completed)
+- **Last Updated:** 2026-12-26 (Phase 6 AI Coach Integration completed)
 - **Branch:** `feat/aim-adaptation-studio-foundation` (branched from `main` at `e1a0728`)
 - **Merged to `main`:** No (never merge without explicit user instruction)
 
@@ -23,39 +23,38 @@
 - Installed `three@^0.188.0`, `@react-three/fiber@^9.8.2`, `@react-three/drei@^10.7.9`, `@types/three@^0.188.0`.
 - Pure lab engine (`lib/sensitivity/lab.ts`), dynamically imported `ssr: false` 3D viewport (`AimLabViewport.tsx`), Pointer Lock raw `0.07 deg/count` rotation, fixed 103° horizontal FOV conversion, 360° calibration check, and core flick/micro/tracking scenarios.
 
-### 5. Phase 5 — Experiment & Adaptation Engine Expansion (Current Commit)
-- `lib/sensitivity/experiments.ts`:
-  - `buildCandidateComparisons` pairing matched equivalent cells across `controlled_comparison` sessions (excludes warmup and carryover windows by default, verifies seeded counterbalanced order control, tracks replication count and direction consistency across sessions).
-  - `buildLearningCurve` projecting chronological exposure snapshots per scenario cell.
-  - `evaluateRetentionDue` checking experimental `24h` delayed retention window.
-- `lib/sensitivity/lab.ts` — added `switching_med_v1` (`switching`, 18m) and `tactical_peek_long_v1` (`micro_adjust`, `tactical_peek`, 28m).
-- `app/api/studio/summary/route.ts` — accepts optional validated `candidateConfigId`, builds real `CandidateComparisonInput` when matched `controlled_comparison` sessions exist, and returns `availableCandidateIds`, `comparison`, `retentionDue`, and `learningCurve`.
-- `components/studio/lab/AimLabPanel.tsx` — multi-block `ABBA` / counterbalanced comparison runner with candidate selector, optional excluded warmup block, rest/switch interstitial, automatic `isCarryoverWindow` tagging, and post-session subjective check-in.
-- `components/studio/AdaptationStatus.tsx` — retention due status banner, active comparison indicator, trade-off notes, and chronological learning-curve table.
-- `lib/sensitivity/__tests__/experiments.test.ts` — unit tests covering `buildCandidateComparisons` (including warmup/carryover exclusion and direction flipping), learning-curve ordering, retention due check, and expanded scenarios.
+### 5. Phase 5 — Experiment & Adaptation Engine Expansion (`0de5d37`) — Complete
+- `buildCandidateComparisons`, `buildLearningCurve`, `evaluateRetentionDue`, expanded scenarios (`switching_med_v1`, `tactical_peek_long_v1`), multi-block `ABBA` comparison runner UI, learning-curve table, and retention-due status banner.
+
+### 6. Phase 6 — AI Coach Integration (Current Commit)
+- `lib/sensitivity/coach-guardrails.ts` — pure prompt builder, JSON response schema (`AI_COACH.md`), prior observation/recommendation memory builder, and deterministic server-side guardrail verifier (`verifyAndNormalizeCoachResponse`: downgrades disallowed outcomes to `HOLD`, clamps confidence ceiling, strips fabricated `evidenceRefs`, guarantees `uncertaintyFactors`).
+- `lib/sensitivity/coach.ts` — reuses existing `generateCoachText` from `lib/ai/coach.ts` (zero duplicated provider code) with SHA-256 input hashing and prompt version tracking.
+- `lib/sensitivity/repository.ts` — added `listObservations(profileId)`.
+- `app/api/studio/coach/route.ts` — `GET` persisted history and `POST` analysis with `aiEnabled()` guard, owner isolation, deterministic brief construction, and immutable persistence into `aim_observations` + `aim_recommendations`.
+- `components/studio/CoachPanel.tsx` & `StudioDashboard.tsx` — **`AI Coach`** tab displaying `TRAIN` / `TUNE` / `ADAPT` / `HOLD`, confidence ceiling, rationale, rejected alternatives, uncertainty factors, targeted questions, next experiment proposal, action items, and guardrail audit notes.
+- `lib/sensitivity/studio-client.ts` — added `fetchStudioCoachHistory` and `requestStudioCoachAnalysis`.
+- `lib/sensitivity/__tests__/coach.test.ts` — unit tests covering disallowed `TUNE` downgrade, confidence clamping, fabricated `evidenceRefs` stripping, and malformed response rejection.
 
 ## Verification Results
 
-- **`npm test`:** Passed (`16/16` — 14 domain/lab/experiment/repository tests + 2 HTTP route integration test suites).
+- **`npm test`:** Passed (`18/18` — 16 domain/lab/experiment/coach/repository tests + 2 HTTP route integration test suites).
 - **`npm run lint`:** Passed (`0 errors, 6 pre-existing warnings` in untouched `components/ValorantMedia.tsx` and `lib/gemini/generate.ts`; `0 warnings` in all new/changed files).
-- **`npm run build`:** Passed (Next.js `16.3.1` Turbopack production build; `/`, `/review`, `/studio`, and all `/api/studio/*` routes compiled cleanly).
+- **`npm run build`:** Passed (Next.js `16.3.1` Turbopack production build; `/`, `/review`, `/studio`, and all `/api/studio/*` routes including `/api/studio/coach` compiled cleanly).
 
 ## Known Issues & Limitations
 
-- Phase 6 AI Coach (`lib/sensitivity/coach.ts` + `/api/studio/coach`) and Phase 7 HenrikDev contextual validation lifecycle are not yet implemented.
-- Physical mouse Pointer Lock calibration cannot be verified headless; run a manual 360° check in a desktop browser.
-- All numerical thresholds remain uncalibrated experimental defaults.
+- Phase 7 real-game contextual HenrikDev validation lifecycle is not yet implemented.
+- Physical mouse Pointer Lock calibration requires manual verification in a desktop browser.
+- Live AI coach generation requires at least one configured provider key (e.g., `GEMINI_API_KEY` or `GROQ_API_KEY`) in `.env.local`.
 
 ## Remaining Roadmap
 
-- **Phase 6:** AI Coach integration (`lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts` + guardrail verifier + `/api/studio/coach` + Coach UI panel).
 - **Phase 7:** Real-game contextual HenrikDev validation lifecycle UI & API.
 
 ## Exact Next Task
 
-**Phase 6 — AI Coach Integration:**
-1. Create `lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts` (`generateCoachText`) with a dedicated system prompt + structured JSON schema matching `docs/aim-adaptation-studio/AI_COACH.md`.
-2. Add deterministic server-side guardrail verifier (rejects or downgrades `outcome` to `HOLD` if not in `evidenceGates.allowedOutcomes`, checks `evidenceRefs` against the deterministic input brief, requires uncertainty factors and non-causal language).
-3. Add `app/api/studio/coach/route.ts` (`GET` history, `POST` generate) persisting immutable audit records into `aim_observations` and `aim_recommendations` (and enforcing owner isolation via `owner_key_hash`).
-4. Add `components/studio/CoachPanel.tsx` and wire a **`Coach`** tab into `StudioDashboard.tsx` displaying `TRAIN` / `TUNE` / `ADAPT` / `HOLD`, rejected alternatives, subjective-objective tensions, targeted questions, and next experiment proposal.
-5. Add unit tests for guardrail verification, run `npm test`, `npm run lint`, and `npm run build`, update this file, and commit.
+**Phase 7 — Real-Game Contextual Validation:**
+1. Add `app/api/studio/validation/route.ts` (`GET`, `POST`, `PATCH`) connecting a profile's optional `linkedRiotId` + `linkedRegion` to existing HenrikDev match loading (`lib/valorant/client.ts`) with strict non-causal framing (`causalClaimAllowed: false` and explicit disclaimer).
+2. Store validation windows, sampled match IDs, contextual summary aggregates (`headshotPercentMean`, `adrMean`, `kdMean`, `acsMean`, `netRr`), and player post-match notes in `aim_validation_periods`.
+3. Add `components/studio/ValidationPanel.tsx` and wire a **`Validation`** tab into `StudioDashboard.tsx` displaying active/completed validation periods clearly labeled as contextual correlation only.
+4. Add unit/integration tests for validation period lifecycle and non-causal flags, run `npm test`, `npm run lint`, and `npm run build`, update this file, and commit.

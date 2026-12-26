@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import AppHeader, { applyTheme } from "@/components/AppHeader";
 import AimLabPanel from "@/components/studio/lab/AimLabPanel";
 import AdaptationStatus from "@/components/studio/AdaptationStatus";
+import CoachPanel from "@/components/studio/CoachPanel";
 import ProfileEditor from "@/components/studio/ProfileEditor";
 import ProfileSetup from "@/components/studio/ProfileSetup";
 import ScenarioSummary from "@/components/studio/ScenarioSummary";
@@ -21,11 +22,12 @@ import {
   type StudioSummaryPayload,
 } from "@/lib/sensitivity/studio-client";
 
-type TabId = "overview" | "lab" | "hardware" | "sensitivity" | "checkin";
+type TabId = "overview" | "lab" | "coach" | "hardware" | "sensitivity" | "checkin";
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "lab", label: "Aim Lab (3D)" },
+  { id: "coach", label: "AI Coach" },
   { id: "checkin", label: "Subjective check-in" },
   { id: "sensitivity", label: "Sensitivity history" },
   { id: "hardware", label: "Profile & hardware" },
@@ -286,6 +288,14 @@ export default function StudioDashboard() {
                 }
                 sensitivityHistory={sensData?.history ?? []}
                 onSessionDataChanged={() => void loadProfileDetail(activeProfile.id)}
+              />
+            )}
+
+            {tab === "coach" && (
+              <CoachPanel
+                profileId={activeProfile.id}
+                activeSensitivityConfigId={sensData?.activeSensitivityConfigId ?? null}
+                candidateConfigId={summaryData?.candidateConfigId ?? null}
               />
             )}
 

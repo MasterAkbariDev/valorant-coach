@@ -44,12 +44,12 @@ Estimated progression across focused sessions.
 - [x] Delayed retention due check (`evaluateRetentionDue`) and dashboard status banner.
 - [x] Expanded scenarios: `switching_med_v1` (medium-range target transitions) and `tactical_peek_long_v1` (long-range peek micro-adjustments).
 
-## Phase 6 — AI Coach Integration
-- [ ] Create `lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts` (`generateCoachText`).
-- [ ] Add structured prompt + JSON schema (`AI_COACH.md`) enforcing evidence gates, uncertainty, and subjective-objective tension reporting.
-- [ ] Add server-side guardrail verifier (rejects invented `evidenceRefs` or illegal gate overrides).
-- [ ] Add `app/api/studio/coach/route.ts` persisting to `aim_observations` and `aim_recommendations`.
-- [ ] Build Coach UI showing `TRAIN` / `TUNE` / `ADAPT` / `HOLD`, rejected alternatives, targeted questions, and next experiment launcher.
+## Phase 6 — AI Coach Integration *(Complete)*
+- [x] Create `lib/sensitivity/coach-guardrails.ts` (prompt, JSON schema, prior memory, deterministic guardrail verifier) and `lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts` (`generateCoachText`).
+- [x] Enforce deterministic server-side guardrails (downgrades disallowed outcomes to `HOLD`, clamps confidence ceiling, strips fabricated `evidenceRefs`, guarantees `uncertaintyFactors`).
+- [x] Add `app/api/studio/coach/route.ts` (`GET` history, `POST` generate) persisting to `aim_observations` and `aim_recommendations` with owner isolation.
+- [x] Build `components/studio/CoachPanel.tsx` and wire **`AI Coach`** tab into `StudioDashboard.tsx`.
+- [x] Add guardrail unit tests (`lib/sensitivity/__tests__/coach.test.ts`).
 
 ## Phase 7 — Real-Game Contextual Validation
 - [ ] Connect optional linked Riot ID to existing HenrikDev client (`lib/valorant/*`).
