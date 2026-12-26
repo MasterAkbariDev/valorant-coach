@@ -266,6 +266,10 @@ export default function StudioDashboard() {
                   adaptation={summaryData?.adaptation ?? null}
                   evidenceGates={summaryData?.evidenceGates ?? null}
                   tensions={summaryData?.tensions ?? []}
+                  comparison={summaryData?.comparison ?? null}
+                  retentionDue={summaryData?.retentionDue ?? null}
+                  learningCurve={summaryData?.learningCurve ?? []}
+                  sensitivityHistory={sensData?.history ?? []}
                 />
 
                 <ScenarioSummary summaries={summaryData?.summaries ?? []} />
@@ -280,6 +284,7 @@ export default function StudioDashboard() {
                     (c) => c.id === sensData.activeSensitivityConfigId,
                   ) ?? null
                 }
+                sensitivityHistory={sensData?.history ?? []}
                 onSessionDataChanged={() => void loadProfileDetail(activeProfile.id)}
               />
             )}

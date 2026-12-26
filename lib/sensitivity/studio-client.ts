@@ -1,5 +1,6 @@
 import type { AdaptationState } from "@/lib/sensitivity/types";
-import type { EvidenceGateResult } from "@/lib/sensitivity/recommendations";
+import type { LearningCurvePoint } from "@/lib/sensitivity/experiments";
+import type { CandidateComparisonInput, EvidenceGateResult } from "@/lib/sensitivity/recommendations";
 import type {
   AimMode,
   BlockRole,
@@ -27,11 +28,20 @@ export interface StudioSummaryPayload {
   ok: true;
   profileId: string;
   activeSensitivityConfigId: string | null;
+  candidateConfigId?: string | null;
+  availableCandidateIds?: string[];
   sessionCount: number;
   matchedCellKeys: string[];
   summaries: ScenarioCellSummary[];
   adaptation: AdaptationState | null;
   evidenceGates: EvidenceGateResult | null;
+  comparison?: CandidateComparisonInput | null;
+  retentionDue?: {
+    due: boolean;
+    hoursSinceLastExposure: number | null;
+    reason: string;
+  } | null;
+  learningCurve?: LearningCurvePoint[];
   tensions: SubjectiveObjectiveTension[];
   latestSubjective: SubjectiveReport | null;
 }
@@ -218,8 +228,13 @@ export function completeStudioSession(payload: {
   });
 }
 
-export function fetchStudioSummary(profileId: string, sensitivityConfigId?: string | null) {
+export function fetchStudioSummary(
+  profileId: string,
+  sensitivityConfigId?: string | null,
+  candidateConfigId?: string | null,
+) {
   const params = new URLSearchParams({ profileId });
   if (sensitivityConfigId) params.set("sensitivityConfigId", sensitivityConfigId);
+  if (candidateConfigId) params.set("candidateConfigId", candidateConfigId);
   return requestJson<StudioSummaryPayload>(`/api/studio/summary?${params.toString()}`);
 }

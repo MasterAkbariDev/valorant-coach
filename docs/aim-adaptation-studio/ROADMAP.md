@@ -37,11 +37,12 @@ Estimated progression across focused sessions.
 - [x] Implement core scenarios: micro-adjustment precision (35m), wide close-range flicks (7m), medium flicks (18m), long-range flicks (35m), smooth tracking (16m), and reversal tracking (16m).
 - [x] Wire Aim Lab tab (`AimLabPanel.tsx`) streaming objective telemetry to `/api/studio/sessions` (`record_trial`) and prompting separate post-block subjective check-ins (`record_subjective`).
 
-## Phase 5 — Experiment & Adaptation Engine Expansion
-- [ ] Multi-block controlled comparison runner (`ABBA` / Latin square with washout & carryover window tagging).
-- [ ] Learning-curve charts (within-session and cross-session per dimension).
-- [ ] Delayed retention test scheduler & comparison view.
-- [ ] Extended scenarios: close-range wide engagements, target switching, tactical peeks.
+## Phase 5 — Experiment & Adaptation Engine Expansion *(Complete)*
+- [x] Deterministic `buildCandidateComparisons` pairing matched cells across `controlled_comparison` sessions (order-control, carryover/warmup exclusion, replication, direction consistency) wired into `/api/studio/summary`.
+- [x] Multi-block controlled comparison runner (`ABBA` / counterbalanced with optional excluded warmup block & automatic carryover window tagging) in `AimLabPanel.tsx`.
+- [x] Learning-curve exposure progression table (`buildLearningCurve`) preserving individual dimensions.
+- [x] Delayed retention due check (`evaluateRetentionDue`) and dashboard status banner.
+- [x] Expanded scenarios: `switching_med_v1` (medium-range target transitions) and `tactical_peek_long_v1` (long-range peek micro-adjustments).
 
 ## Phase 6 — AI Coach Integration
 - [ ] Create `lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts` (`generateCoachText`).

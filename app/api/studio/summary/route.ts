@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { evaluateAdaptationState, type ExposureSnapshot } from "@/lib/sensitivity/adaptation";
+import {
+  buildCandidateComparisons,
+  buildLearningCurve,
+  evaluateRetentionDue,
+} from "@/lib/sensitivity/experiments";
 import { scenarioCellKey, summarizeScenarioCells } from "@/lib/sensitivity/metrics";
 import { getOwnerKeyHash, profileOwnedBy } from "@/lib/sensitivity/owner";
 import {
@@ -8,13 +13,14 @@ import {
   evaluateEvidenceGates,
 } from "@/lib/sensitivity/recommendations";
 import { getAimRepository } from "@/lib/sensitivity/repository";
-import type { ScenarioCellSummary } from "@/lib/sensitivity/types";
+import type { ScenarioCellSummary, TrialRecord } from "@/lib/sensitivity/types";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const profileId = request.nextUrl.searchParams.get("profileId")?.trim();
   const configIdParam = request.nextUrl.searchParams.get("sensitivityConfigId")?.trim();
+  const candidateIdParam = request.nextUrl.searchParams.get("candidateConfigId")?.trim();
   if (!profileId) {
     return NextResponse.json(
       { ok: false, error: "profileId query parameter is required." },
@@ -37,6 +43,13 @@ export async function GET(request: NextRequest) {
       { status: 404 },
     );
   }
+  if (candidateIdParam && !ownedConfigIds.has(candidateIdParam)) {
+    return NextResponse.json(
+      { ok: false, error: "Candidate sensitivity configuration not found for this profile." },
+      { status: 404 },
+    );
+  }
+
   const activeConfigId =
     configIdParam || profile.activeSensitivityConfigId || configs[0]?.id || null;
 
@@ -45,11 +58,16 @@ export async function GET(request: NextRequest) {
       ok: true,
       profileId: profile.id,
       activeSensitivityConfigId: null,
+      candidateConfigId: null,
+      availableCandidateIds: [],
       sessionCount: 0,
       matchedCellKeys: [],
       summaries: [],
       adaptation: null,
       evidenceGates: null,
+      comparison: null,
+      retentionDue: null,
+      learningCurve: [],
       tensions: [],
       latestSubjective: null,
     });
@@ -68,10 +86,13 @@ export async function GET(request: NextRequest) {
     latestReport.fatigue >= EXPERIMENTAL_EVIDENCE_GATES.highFatigueRating;
 
   const exposures: ExposureSnapshot[] = [];
-  const allActiveTrials = [];
+  const allActiveTrials: TrialRecord[] = [];
+  const trialsBySession = new Map<string, TrialRecord[]>();
 
   for (const session of sessions) {
     const trials = repo.listTrialsForSession(session.id);
+    trialsBySession.set(session.id, trials);
+
     const activeTrials = trials.filter((t) => t.sensitivityConfigId === activeConfigId);
     if (activeTrials.length) {
       allActiveTrials.push(...activeTrials);
@@ -110,13 +131,33 @@ export async function GET(request: NextRequest) {
     subjectiveReports: reports,
   });
 
-  // Note: full candidate comparison pairing is driven by controlled_comparison sessions in Phase 5.
-  // Until a matched order-controlled comparison exists, evidenceGates conservatively blocks TUNE.
+  // Discover other configs paired with activeConfigId in controlled_comparison sessions
+  const availableCandidateIds = [
+    ...new Set(
+      sessions
+        .filter((s) => s.protocol === "controlled_comparison")
+        .flatMap((s) => s.blockOrder.map((b) => b.sensitivityConfigId))
+        .filter((id) => id !== activeConfigId && ownedConfigIds.has(id)),
+    ),
+  ];
+
+  const selectedCandidateId = candidateIdParam || availableCandidateIds[0] || null;
+  const comparison = selectedCandidateId
+    ? buildCandidateComparisons({
+        sessions,
+        trialsBySession,
+        currentConfigId: activeConfigId,
+        candidateConfigId: selectedCandidateId,
+        includeCarryover: false,
+        hasIndependentFatigueEvidence,
+      })
+    : null;
+
   const evidenceGates = evaluateEvidenceGates({
     summaries,
     adaptation,
     latestSubjective: latestReport,
-    comparison: null,
+    comparison,
   });
 
   const tensions = detectSubjectiveObjectiveTensions({
@@ -124,18 +165,24 @@ export async function GET(request: NextRequest) {
     currentSummaries: summaries,
   });
 
-  // Expose earliest exposure cell keys alongside current summary keys for transparency
+  const learningCurve = buildLearningCurve(exposures);
+  const retentionDue = evaluateRetentionDue({ exposures });
   const matchedCellKeys = summaries.map(scenarioCellKey);
 
   return NextResponse.json({
     ok: true,
     profileId: profile.id,
     activeSensitivityConfigId: activeConfigId,
+    candidateConfigId: selectedCandidateId,
+    availableCandidateIds,
     sessionCount: exposures.length,
     matchedCellKeys,
     summaries,
     adaptation,
     evidenceGates,
+    comparison,
+    retentionDue,
+    learningCurve,
     tensions,
     latestSubjective: latestReport,
   });

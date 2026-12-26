@@ -10,8 +10,9 @@ import {
   submitSubjectiveReport,
 } from "@/lib/sensitivity/studio-client";
 import type {
-  BlockRole,
   ExperimentProtocol,
+  ExperimentSession,
+  PlannedBlock,
   SensitivityConfig,
 } from "@/lib/sensitivity/types";
 import type { CompletedLabTrial } from "@/components/studio/lab/AimLabViewport";
@@ -38,16 +39,24 @@ const SCALE_KEYS = [
 export default function AimLabPanel({
   profileId,
   activeConfig,
+  sensitivityHistory,
   onSessionDataChanged,
 }: {
   profileId: string;
   activeConfig: SensitivityConfig | null;
+  sensitivityHistory: SensitivityConfig[];
   onSessionDataChanged: () => void;
 }) {
   const [selectedScenarioId, setSelectedScenarioId] = useState(LAB_SCENARIOS[2].id);
   const [protocol, setProtocol] = useState<ExperimentProtocol>("baseline");
-  const [labMode, setLabMode] = useState<"idle" | "calibration" | "running" | "post_block">("idle");
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [candidateConfigId, setCandidateConfigId] = useState<string>("");
+  const [includeWarmup, setIncludeWarmup] = useState(false);
+
+  const [labMode, setLabMode] = useState<
+    "idle" | "calibration" | "running" | "between_blocks" | "post_block"
+  >("idle");
+  const [activeSession, setActiveSession] = useState<ExperimentSession | null>(null);
+  const [blockCursor, setBlockCursor] = useState(0);
   const [seed, setSeed] = useState("");
   const [savedCount, setSavedCount] = useState(0);
   const [failedCount, setFailedCount] = useState(0);
@@ -56,7 +65,9 @@ export default function AimLabPanel({
   const [notice, setNotice] = useState("");
 
   // Separate post-block subjective check-in ratings
-  const [subRatings, setSubRatings] = useState<Record<"comfort" | "confidence" | "fatigue" | "familiarity", number | null>>({
+  const [subRatings, setSubRatings] = useState<
+    Record<"comfort" | "confidence" | "fatigue" | "familiarity", number | null>
+  >({
     comfort: null,
     confidence: null,
     fatigue: null,
@@ -64,12 +75,31 @@ export default function AimLabPanel({
   });
   const [subNote, setSubNote] = useState("");
 
-  const sessionIdRef = useRef<string | null>(null);
+  const sessionRef = useRef<ExperimentSession | null>(null);
+  const blockCursorRef = useRef(0);
+
   const selectedScenario: LabScenarioSpec =
     LAB_SCENARIOS.find((s) => s.id === selectedScenarioId) ?? LAB_SCENARIOS[0];
 
-  const handleStartBlock = useCallback(async () => {
+  const candidateOptions = sensitivityHistory.filter(
+    (c) => activeConfig && c.id !== activeConfig.id,
+  );
+  const currentPlannedBlock: PlannedBlock | null =
+    activeSession?.blockOrder[blockCursor] ?? null;
+  const activeBlockConfig: SensitivityConfig | null =
+    (currentPlannedBlock
+      ? sensitivityHistory.find((c) => c.id === currentPlannedBlock.sensitivityConfigId)
+      : activeConfig) ?? activeConfig;
+
+  const handleStartSession = useCallback(async () => {
     if (!activeConfig) return;
+    if (protocol === "controlled_comparison") {
+      if (!candidateConfigId || candidateConfigId === activeConfig.id) {
+        setError("Select a different candidate sensitivity configuration for controlled comparison.");
+        return;
+      }
+    }
+
     setBusy(true);
     setError("");
     setNotice("");
@@ -77,16 +107,24 @@ export default function AimLabPanel({
     setFailedCount(0);
 
     const runSeed = `${Date.now()}-${selectedScenario.id}`;
+    const configIds =
+      protocol === "controlled_comparison" && candidateConfigId
+        ? [activeConfig.id, candidateConfigId]
+        : [activeConfig.id];
+
     const res = await createStudioSession({
       profileId,
       protocol,
-      sensitivityConfigIds: [activeConfig.id],
+      sensitivityConfigIds: configIds,
       scenarioIds: [selectedScenario.id],
       seed: runSeed,
-      includeWarmup: false,
+      includeWarmup,
       metadata: {
-        warmupCompleted: protocol !== "baseline",
-        environmentNotes: "3D Aim Lab MVP (VALORANT 0.07 deg/count, 103° hFOV)",
+        warmupCompleted: protocol !== "baseline" || includeWarmup,
+        environmentNotes:
+          protocol === "controlled_comparison"
+            ? "3D Aim Lab counterbalanced ABBA comparison (0.07 deg/count, 103° hFOV)"
+            : "3D Aim Lab session (0.07 deg/count, 103° hFOV)",
       },
     });
     setBusy(false);
@@ -96,35 +134,32 @@ export default function AimLabPanel({
       return;
     }
 
-    sessionIdRef.current = res.data.session.id;
-    setActiveSessionId(res.data.session.id);
+    sessionRef.current = res.data.session;
+    blockCursorRef.current = 0;
+    setActiveSession(res.data.session);
+    setBlockCursor(0);
     setSeed(runSeed);
     setLabMode("running");
-  }, [activeConfig, profileId, protocol, selectedScenario.id]);
+  }, [activeConfig, candidateConfigId, includeWarmup, profileId, protocol, selectedScenario.id]);
 
   const handleTrialComplete = useCallback(
     async (trial: CompletedLabTrial) => {
-      const sessionId = sessionIdRef.current;
-      if (!sessionId || !activeConfig) return;
-      const blockRole: BlockRole =
-        protocol === "retention_check"
-          ? "retention"
-          : protocol === "validation"
-            ? "validation"
-            : "primary";
+      const session = sessionRef.current;
+      const block = session?.blockOrder[blockCursorRef.current];
+      if (!session || !block) return;
 
       const res = await recordStudioTrial({
         profileId,
-        sessionId,
-        sensitivityConfigId: activeConfig.id,
+        sessionId: session.id,
+        sensitivityConfigId: block.sensitivityConfigId,
         scenarioId: selectedScenario.id,
         mode: selectedScenario.mode,
         engagementType: selectedScenario.engagementType,
         distanceBand: selectedScenario.distanceBand,
-        blockRole,
-        blockIndex: 0,
+        blockRole: block.blockRole,
+        blockIndex: block.blockIndex,
         trialIndex: trial.trialIndex,
-        isCarryoverWindow: false,
+        isCarryoverWindow: trial.trialIndex < block.carryoverTrialCount,
         telemetry: trial.telemetry,
       });
       if (res.ok) {
@@ -134,17 +169,26 @@ export default function AimLabPanel({
         setError(`Trial ${trial.trialIndex + 1} failed to save: ${res.error}`);
       }
     },
-    [activeConfig, profileId, protocol, selectedScenario],
+    [profileId, selectedScenario],
   );
 
   const handleBlockComplete = useCallback(async () => {
-    const sessionId = sessionIdRef.current;
+    const session = sessionRef.current;
     if (document.pointerLockElement) {
       document.exitPointerLock?.();
     }
-    if (sessionId) {
-      await completeStudioSession({ profileId, sessionId });
+    if (!session) return;
+
+    const nextCursor = blockCursorRef.current + 1;
+    if (nextCursor < session.blockOrder.length) {
+      blockCursorRef.current = nextCursor;
+      setBlockCursor(nextCursor);
+      setLabMode("between_blocks");
+      onSessionDataChanged();
+      return;
     }
+
+    await completeStudioSession({ profileId, sessionId: session.id });
     setLabMode("post_block");
     onSessionDataChanged();
   }, [profileId, onSessionDataChanged]);
@@ -155,9 +199,12 @@ export default function AimLabPanel({
     setError("");
     const res = await submitSubjectiveReport({
       profileId,
-      sessionId: activeSessionId,
-      sensitivityConfigId: activeConfig?.id ?? null,
-      phase: "post_block",
+      sessionId: activeSession?.id ?? null,
+      sensitivityConfigId:
+        activeSession?.protocol === "controlled_comparison"
+          ? null
+          : activeConfig?.id ?? null,
+      phase: "post_session",
       comfort: subRatings.comfort,
       confidence: subRatings.confidence,
       fatigue: subRatings.fatigue,
@@ -171,8 +218,10 @@ export default function AimLabPanel({
     }
     setSubRatings({ comfort: null, confidence: null, fatigue: null, familiarity: null });
     setSubNote("");
-    setNotice("Block telemetry and separate post-block self-report saved.");
+    setNotice("Session telemetry and separate post-session self-report saved.");
     setLabMode("idle");
+    setActiveSession(null);
+    sessionRef.current = null;
     onSessionDataChanged();
   }
 
@@ -196,25 +245,21 @@ export default function AimLabPanel({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
-              Calibrated 3D Aim Laboratory (MVP)
+              Calibrated 3D Aim Laboratory
             </p>
-            <h3 className="display mt-1 text-xl font-semibold">
-              {selectedScenario.label}
-            </h3>
+            <h3 className="display mt-1 text-xl font-semibold">{selectedScenario.label}</h3>
             <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
               {selectedScenario.description}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={`nav-pill ${labMode === "calibration" ? "nav-pill-active" : ""}`}
-              onClick={() => setLabMode((m) => (m === "calibration" ? "idle" : "calibration"))}
-              disabled={labMode === "running"}
-            >
-              {labMode === "calibration" ? "Exit calibration" : "360° Calibration check"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`nav-pill ${labMode === "calibration" ? "nav-pill-active" : ""}`}
+            onClick={() => setLabMode((m) => (m === "calibration" ? "idle" : "calibration"))}
+            disabled={labMode === "running"}
+          >
+            {labMode === "calibration" ? "Exit calibration" : "360° Calibration check"}
+          </button>
         </div>
 
         <div className="grid gap-4 md:grid-cols-[1fr_auto_auto] md:items-end">
@@ -223,7 +268,7 @@ export default function AimLabPanel({
             <select
               value={selectedScenarioId}
               onChange={(e) => setSelectedScenarioId(e.target.value)}
-              disabled={labMode === "running"}
+              disabled={labMode === "running" || labMode === "between_blocks"}
               className="w-full rounded-xl border border-[var(--line)] bg-[#0f131b] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             >
               {LAB_SCENARIOS.map((s) => (
@@ -239,10 +284,11 @@ export default function AimLabPanel({
             <select
               value={protocol}
               onChange={(e) => setProtocol(e.target.value as ExperimentProtocol)}
-              disabled={labMode === "running"}
+              disabled={labMode === "running" || labMode === "between_blocks"}
               className="rounded-xl border border-[var(--line)] bg-[#0f131b] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             >
               <option value="baseline">Baseline</option>
+              <option value="controlled_comparison">Controlled comparison (ABBA)</option>
               <option value="adaptation_tracking">Adaptation tracking</option>
               <option value="retention_check">Retention check</option>
               <option value="validation">Validation</option>
@@ -251,12 +297,51 @@ export default function AimLabPanel({
 
           <button
             type="button"
-            disabled={busy || labMode === "running"}
-            onClick={() => void handleStartBlock()}
+            disabled={busy || labMode === "running" || labMode === "between_blocks"}
+            onClick={() => void handleStartSession()}
             className="btn-primary rounded-xl px-5 py-2.5 text-sm"
           >
-            {busy ? "Starting..." : "Start block"}
+            {busy ? "Starting..." : protocol === "controlled_comparison" ? "Start ABBA session" : "Start block"}
           </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4">
+          {protocol === "controlled_comparison" && (
+            <label className="block space-y-1">
+              <span className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+                Candidate sensitivity (vs active {activeConfig.valorantSensitivity})
+              </span>
+              <select
+                value={candidateConfigId}
+                onChange={(e) => setCandidateConfigId(e.target.value)}
+                disabled={labMode === "running" || labMode === "between_blocks"}
+                className="rounded-xl border border-[var(--line)] bg-[#0f131b] px-3.5 py-2 text-sm outline-none focus:border-[var(--accent)]"
+              >
+                <option value="">Select candidate from history...</option>
+                {candidateOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.valorantSensitivity} sens ({c.derived.edpi} eDPI · {c.derived.cmPer360} cm/360°)
+                  </option>
+                ))}
+              </select>
+              {!candidateOptions.length && (
+                <span className="stat-hint block">
+                  Add a second entry under Sensitivity history first to run a controlled comparison.
+                </span>
+              )}
+            </label>
+          )}
+
+          <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer pt-4">
+            <input
+              type="checkbox"
+              checked={includeWarmup}
+              onChange={(e) => setIncludeWarmup(e.target.checked)}
+              disabled={labMode === "running" || labMode === "between_blocks"}
+              className="accent-[var(--accent)]"
+            />
+            Include excluded warmup block first
+          </label>
         </div>
 
         <dl className="grid gap-3 sm:grid-cols-4 text-xs">
@@ -279,9 +364,9 @@ export default function AimLabPanel({
             </dd>
           </div>
           <div className="rounded-xl border border-[var(--line)] bg-black/20 p-3">
-            <dt className="uppercase tracking-[0.12em] text-[var(--muted)]">Active sens</dt>
+            <dt className="uppercase tracking-[0.12em] text-[var(--muted)]">Active block sens</dt>
             <dd className="mt-1 font-semibold tabular-nums">
-              {activeConfig.valorantSensitivity} ({activeConfig.derived.cmPer360} cm/360°)
+              {activeBlockConfig?.valorantSensitivity} ({activeBlockConfig?.derived.cmPer360} cm/360°)
             </dd>
           </div>
         </dl>
@@ -298,30 +383,69 @@ export default function AimLabPanel({
         )}
       </section>
 
-      {(labMode === "calibration" || labMode === "running") && (
+      {labMode === "between_blocks" && activeSession && currentPlannedBlock && activeBlockConfig && (
+        <section className="glass hero-card rounded-2xl p-6 space-y-4">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
+            Block {blockCursor + 1} of {activeSession.blockOrder.length} ready
+          </p>
+          <h4 className="display text-xl font-semibold">
+            Next block: {currentPlannedBlock.blockRole} — {activeBlockConfig.valorantSensitivity} sens ({activeBlockConfig.derived.cmPer360} cm/360°)
+          </h4>
+          <p className="text-sm text-[var(--muted)]">
+            Take a short rest break if needed. The 3D viewport automatically applies the exact block sensitivity via 0.07 deg/count raw deltas.
+            {currentPlannedBlock.carryoverTrialCount > 0
+              ? ` First ${currentPlannedBlock.carryoverTrialCount} trials are automatically flagged as carryover-exposed and excluded from steady-state comparisons.`
+              : ""}
+          </p>
+          <button
+            type="button"
+            className="btn-primary rounded-xl px-5 py-2.5 text-sm"
+            onClick={() => setLabMode("running")}
+          >
+            Start block {blockCursor + 1}
+          </button>
+        </section>
+      )}
+
+      {(labMode === "calibration" || labMode === "running") && activeBlockConfig && (
         <div className="space-y-2">
+          {labMode === "running" && activeSession && currentPlannedBlock && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)] px-1">
+              <span>
+                Block {blockCursor + 1}/{activeSession.blockOrder.length} ·{" "}
+                <strong className="text-[var(--text)] capitalize">{currentPlannedBlock.blockRole}</strong> ·{" "}
+                {activeBlockConfig.valorantSensitivity} sens
+                {currentPlannedBlock.carryoverTrialCount > 0
+                  ? ` · ${currentPlannedBlock.carryoverTrialCount} carryover trial(s) flagged`
+                  : ""}
+              </span>
+              <span className="tabular-nums">
+                Saved trials: {savedCount}
+                {failedCount > 0 ? ` (${failedCount} failed)` : ""}
+              </span>
+            </div>
+          )}
+
           <AimLabViewport
+            key={`${activeSession?.id ?? "cal"}-${blockCursor}`}
             mode={labMode === "calibration" ? "calibration" : "scenario"}
             scenario={labMode === "running" ? selectedScenario : null}
-            seed={seed || "calibration"}
-            valorantSensitivity={activeConfig.valorantSensitivity}
-            dpi={activeConfig.dpi}
+            seed={seed ? `${seed}-b${blockCursor}` : "calibration"}
+            valorantSensitivity={activeBlockConfig.valorantSensitivity}
+            dpi={activeBlockConfig.dpi}
             totalTrials={selectedScenario.trialsPerBlock}
             onTrialComplete={handleTrialComplete}
             onBlockComplete={handleBlockComplete}
           />
+
           {labMode === "running" && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
-              <span className="tabular-nums">
-                Saved trials: {savedCount} / {selectedScenario.trialsPerBlock}
-                {failedCount > 0 ? ` (${failedCount} failed)` : ""}
-              </span>
+            <div className="flex justify-end">
               <button
                 type="button"
                 className="nav-pill text-xs"
                 onClick={() => void handleBlockComplete()}
               >
-                End block early
+                Finish current block
               </button>
             </div>
           )}
@@ -332,10 +456,10 @@ export default function AimLabPanel({
         <form onSubmit={handlePostBlockSubjective} className="glass hero-card rounded-2xl p-6 space-y-5">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--good)]">
-              Block finished — {savedCount} trial{savedCount === 1 ? "" : "s"} recorded
+              Session finished — {savedCount} trial{savedCount === 1 ? "" : "s"} recorded
             </p>
             <h4 className="display mt-1 text-xl font-semibold">
-              Optional post-block subjective check-in
+              Optional post-session subjective check-in
             </h4>
             <p className="mt-1 text-sm text-[var(--muted)]">
               Stored separately from your objective telemetry so perception never contaminates raw measurements.
@@ -389,7 +513,9 @@ export default function AimLabPanel({
               className="nav-pill"
               onClick={() => {
                 setLabMode("idle");
-                setNotice("Objective block saved without subjective check-in.");
+                setActiveSession(null);
+                sessionRef.current = null;
+                setNotice("Objective session saved without subjective check-in.");
               }}
             >
               Skip check-in
