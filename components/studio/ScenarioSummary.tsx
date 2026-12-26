@@ -26,7 +26,7 @@ export default function ScenarioSummary({
         <h3 className="display text-xl font-semibold">Scenario cell breakdown</h3>
         <p className="text-sm text-[var(--muted)]">
           No objective trials have been recorded yet for this sensitivity configuration.
-          The calibrated 3D Aim Laboratory arrives in Phase 4 — this panel will stay honestly empty until real calibrated trials are logged.
+          Open the <strong className="text-[var(--text)]">Aim Lab (3D)</strong> tab to run a calibrated flick, micro-adjust, or tracking block.
         </p>
       </section>
     );

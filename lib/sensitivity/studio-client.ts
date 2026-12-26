@@ -1,6 +1,11 @@
 import type { AdaptationState } from "@/lib/sensitivity/types";
 import type { EvidenceGateResult } from "@/lib/sensitivity/recommendations";
 import type {
+  AimMode,
+  BlockRole,
+  DistanceBand,
+  EngagementType,
+  ExperimentProtocol,
   ExperimentSession,
   HardwareConfig,
   PlayerProfile,
@@ -8,9 +13,12 @@ import type {
   ScenarioCellSummary,
   SensitivityConfig,
   SensitivitySource,
+  SessionMetadata,
   SubjectivePhase,
   SubjectiveReport,
   SubjectiveObjectiveTension,
+  TrialRecord,
+  TrialTelemetry,
 } from "@/lib/sensitivity/types";
 
 export type StudioProfile = Omit<PlayerProfile, "ownerKeyHash">;
@@ -161,6 +169,52 @@ export function submitSubjectiveReport(payload: {
       action: "record_subjective",
       ...payload,
     }),
+  });
+}
+
+export function createStudioSession(payload: {
+  profileId: string;
+  protocol: ExperimentProtocol;
+  sensitivityConfigIds: string[];
+  scenarioIds: string[];
+  seed?: string | null;
+  includeWarmup?: boolean;
+  metadata?: Partial<SessionMetadata>;
+}) {
+  return requestJson<{ ok: true; session: ExperimentSession }>("/api/studio/sessions", {
+    method: "POST",
+    body: JSON.stringify({ action: "create_session", ...payload }),
+  });
+}
+
+export function recordStudioTrial(payload: {
+  profileId: string;
+  sessionId: string;
+  sensitivityConfigId: string;
+  scenarioId: string;
+  mode: AimMode;
+  engagementType: EngagementType;
+  distanceBand?: DistanceBand;
+  blockRole?: BlockRole;
+  blockIndex: number;
+  trialIndex: number;
+  isCarryoverWindow?: boolean;
+  telemetry: TrialTelemetry;
+}) {
+  return requestJson<{ ok: true; trial: TrialRecord }>("/api/studio/sessions", {
+    method: "POST",
+    body: JSON.stringify({ action: "record_trial", ...payload }),
+  });
+}
+
+export function completeStudioSession(payload: {
+  profileId: string;
+  sessionId: string;
+  metadata?: Partial<SessionMetadata>;
+}) {
+  return requestJson<{ ok: true; session: ExperimentSession }>("/api/studio/sessions", {
+    method: "POST",
+    body: JSON.stringify({ action: "complete_session", ...payload }),
   });
 }
 

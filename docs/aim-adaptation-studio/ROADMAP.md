@@ -29,15 +29,13 @@ Estimated progression across focused sessions.
 - [x] Build immutable sensitivity history view (`SensitivityHistory.tsx`) & strictly separate subjective check-in form (`SubjectiveCheckIn.tsx`).
 - [x] Build multi-dimensional dashboard (`ScenarioSummary.tsx`, `AdaptationStatus.tsx`, `StudioDashboard.tsx`) with honest empty states and explicit `TUNE` gating.
 
-## Phase 4 — Calibrated 3D Aim Laboratory (MVP)
-- [ ] Evaluate and install `three`, `@react-three/fiber`, `@react-three/drei` (and `@types/three`).
-- [ ] Build dynamically imported client-only (`ssr: false`) 3D viewport with Pointer Lock raw input calibration (`0.07 deg/count`).
-- [ ] Add calibration check widget (verify 360° swipe matches physical `cm/360°`).
-- [ ] Implement initial core scenarios:
-  - Precision / micro-adjustment
-  - Short / medium / long-range flicking (with trajectory sampling)
-  - Smooth tracking & direction reversal tracking
-- [ ] Stream objective angular telemetry into `aim_trials` and prompt separate post-block subjective check-in.
+## Phase 4 — Calibrated 3D Aim Laboratory (MVP) *(Complete)*
+- [x] Evaluate and install `three@^0.188.0`, `@react-three/fiber@^9.8.2`, `@react-three/drei@^10.7.9`, and `@types/three@^0.188.0` (verified React 19 peer compatibility).
+- [x] Build pure calibration, scenario registry, deterministic target/trajectory generator, and telemetry builder (`lib/sensitivity/lab.ts`).
+- [x] Build dynamically imported client-only (`ssr: false`) 3D viewport (`components/studio/lab/AimLabViewport.tsx`) with Pointer Lock raw delta movement (`0.07 deg/count`) and fixed 103° horizontal FOV conversion.
+- [x] Add physical 360° calibration check widget matching expected raw counts.
+- [x] Implement core scenarios: micro-adjustment precision (35m), wide close-range flicks (7m), medium flicks (18m), long-range flicks (35m), smooth tracking (16m), and reversal tracking (16m).
+- [x] Wire Aim Lab tab (`AimLabPanel.tsx`) streaming objective telemetry to `/api/studio/sessions` (`record_trial`) and prompting separate post-block subjective check-ins (`record_subjective`).
 
 ## Phase 5 — Experiment & Adaptation Engine Expansion
 - [ ] Multi-block controlled comparison runner (`ABBA` / Latin square with washout & carryover window tagging).

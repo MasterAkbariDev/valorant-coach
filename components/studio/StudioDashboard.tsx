@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import AppHeader, { applyTheme } from "@/components/AppHeader";
+import AimLabPanel from "@/components/studio/lab/AimLabPanel";
 import AdaptationStatus from "@/components/studio/AdaptationStatus";
 import ProfileEditor from "@/components/studio/ProfileEditor";
 import ProfileSetup from "@/components/studio/ProfileSetup";
@@ -20,10 +21,11 @@ import {
   type StudioSummaryPayload,
 } from "@/lib/sensitivity/studio-client";
 
-type TabId = "overview" | "hardware" | "sensitivity" | "checkin";
+type TabId = "overview" | "lab" | "hardware" | "sensitivity" | "checkin";
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: "overview", label: "Overview" },
+  { id: "lab", label: "Aim Lab (3D)" },
   { id: "checkin", label: "Subjective check-in" },
   { id: "sensitivity", label: "Sensitivity history" },
   { id: "hardware", label: "Profile & hardware" },
@@ -268,6 +270,18 @@ export default function StudioDashboard() {
 
                 <ScenarioSummary summaries={summaryData?.summaries ?? []} />
               </div>
+            )}
+
+            {tab === "lab" && (
+              <AimLabPanel
+                profileId={activeProfile.id}
+                activeConfig={
+                  sensData?.history.find(
+                    (c) => c.id === sensData.activeSensitivityConfigId,
+                  ) ?? null
+                }
+                onSessionDataChanged={() => void loadProfileDetail(activeProfile.id)}
+              />
             )}
 
             {tab === "checkin" && (
