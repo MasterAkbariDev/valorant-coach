@@ -168,6 +168,23 @@ test("full Studio API lifecycle, owner isolation, and relationship validation", 
   const profileBId = bodyB.profile.id as string;
   const cfgBId = bodyB.activeSensitivity.id as string;
 
+  // Owner B creates a session strictly under profile B (for cross-profile sessionId test)
+  const sessBRes = await sessionsRoute.POST(
+    makeRequest("http://localhost:3000/api/studio/sessions", {
+      method: "POST",
+      cookie: cookieB,
+      body: {
+        action: "create_session",
+        profileId: profileBId,
+        protocol: "baseline",
+        sensitivityConfigIds: [cfgBId],
+        scenarioIds: ["flick_med"],
+      },
+    }),
+  );
+  assert.equal(sessBRes.status, 201);
+  const sessionBId = (await sessBRes.json()).session.id as string;
+
   // Cross-owner access blocked across all routes
   assert.equal(
     (
@@ -384,7 +401,7 @@ test("full Studio API lifecycle, owner isolation, and relationship validation", 
   );
   assert.equal(trialRes.status, 201);
 
-  // Cross-profile subjective report references rejected
+  // Cross-profile subjective report references rejected (config AND session)
   const crossSubRes = await sessionsRoute.POST(
     makeRequest("http://localhost:3000/api/studio/sessions", {
       method: "POST",
@@ -399,6 +416,21 @@ test("full Studio API lifecycle, owner isolation, and relationship validation", 
     }),
   );
   assert.equal(crossSubRes.status, 400);
+
+  const crossSessionSubRes = await sessionsRoute.POST(
+    makeRequest("http://localhost:3000/api/studio/sessions", {
+      method: "POST",
+      cookie: cookieA,
+      body: {
+        action: "record_subjective",
+        profileId: profileAId,
+        sessionId: sessionBId,
+        phase: "post_block",
+        comfort: 5,
+      },
+    }),
+  );
+  assert.equal(crossSessionSubRes.status, 404);
 
   // Inconsistent session + config subjective report rejected
   const mismatchSubRes = await sessionsRoute.POST(

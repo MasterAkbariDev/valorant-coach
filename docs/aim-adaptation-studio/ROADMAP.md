@@ -15,18 +15,19 @@ Estimated progression across focused sessions.
 
 ## Phase 2 — Studio API & Profile Management *(Complete)*
 - [x] Add `lib/sensitivity/owner.ts` (`HttpOnly` cookie owner token + SHA-256 `owner_key_hash`, never keyed solely by Riot ID).
-- [x] Add `app/api/studio/profile/route.ts` (GET/POST/PATCH) with owner isolation.
+- [x] Add `app/api/studio/profile/route.ts` (GET/POST/PATCH) with atomic profile + initial sensitivity creation and owner isolation.
 - [x] Add `app/api/studio/sensitivity/route.ts` (list history + physical constraint notes, record new immutable sensitivity config).
-- [x] Add `app/api/studio/sessions/route.ts` (create planned experiment session, submit objective trials with explicit geometry separation + separate subjective reports, complete session).
-- [x] Add `app/api/studio/summary/route.ts` (multi-dimensional summary + matched-cell adaptation state + strengthened evidence gate output + subjective-objective tension detection).
-- [ ] Add dedicated HTTP-level API route integration tests (deferred to expand with UI/comparison flow).
+- [x] Add `app/api/studio/sessions/route.ts` (create planned experiment session, submit objective trials with strict session/config/scenario & geometry validation + separate validated subjective reports, complete session).
+- [x] Add `app/api/studio/summary/route.ts` (multi-dimensional summary with config ownership validation + matched-cell adaptation state + strengthened evidence gate output + subjective-objective tension detection).
+- [x] Add dedicated HTTP-level API route integration tests (`app/api/studio/__tests__/routes.test.ts`) wired into `npm test` and GitHub Actions.
 
-## Phase 3 — Studio UI Shell & Player Profile Screens
-- [ ] Add `Studio` nav pill to `components/AppHeader.tsx`.
-- [ ] Create `app/studio/page.tsx` respecting existing theme tokens (`crimson`, `ion`, `protocol`, `radiant`).
-- [ ] Build profile setup wizard (hardware, DPI, mousepad usable width, grip, aiming style, current sensitivity, optional Riot ID link).
-- [ ] Build sensitivity history view & subjective check-in form (comfort / confidence / fatigue / familiarity kept distinct).
-- [ ] Build multi-dimensional profile dashboard (no single composite score; close vs long, flick vs tracking).
+## Phase 3 — Studio UI Shell & Player Profile Screens *(Complete)*
+- [x] Add `Studio` nav pill to `components/AppHeader.tsx`.
+- [x] Create `app/studio/page.tsx` respecting existing theme tokens (`crimson`, `ion`, `protocol`, `radiant`).
+- [x] Build typed API client helper (`lib/sensitivity/studio-client.ts`).
+- [x] Build profile setup wizard (`ProfileSetup.tsx`) & hardware editor (`ProfileEditor.tsx`).
+- [x] Build immutable sensitivity history view (`SensitivityHistory.tsx`) & strictly separate subjective check-in form (`SubjectiveCheckIn.tsx`).
+- [x] Build multi-dimensional dashboard (`ScenarioSummary.tsx`, `AdaptationStatus.tsx`, `StudioDashboard.tsx`) with honest empty states and explicit `TUNE` gating.
 
 ## Phase 4 — Calibrated 3D Aim Laboratory (MVP)
 - [ ] Evaluate and install `three`, `@react-three/fiber`, `@react-three/drei` (and `@types/three`).

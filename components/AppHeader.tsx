@@ -22,7 +22,7 @@ export default function AppHeader({
 }: {
   theme: ThemeId;
   onTheme: (theme: ThemeId) => void;
-  active: "ranked" | "clip";
+  active: "ranked" | "clip" | "studio";
 }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
@@ -43,6 +43,9 @@ export default function AppHeader({
         </Link>
         <Link href="/review" className={`nav-pill ${active === "clip" ? "nav-pill-active" : ""}`}>
           Death clip
+        </Link>
+        <Link href="/studio" className={`nav-pill ${active === "studio" ? "nav-pill-active" : ""}`}>
+          Studio
         </Link>
         <span className="mx-1 hidden h-5 w-px bg-[var(--line)] sm:block" />
         {THEMES.map((item) => (
