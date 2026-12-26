@@ -13,12 +13,13 @@ Estimated progression across focused sessions.
 - [x] Dedicated `npm test` runner (`scripts/run-tests.mjs`) wired into GitHub Actions (`.github/workflows/ci.yml`).
 - [x] Foundational `node:test` unit tests covering math, validation, geometry separation, time-weighted tracking, matched-cell adaptation, strengthened evidence gates, conflict detection, and in-memory SQLite v1+v2 migrations.
 
-## Phase 2 — Studio API & Profile Management
-- [ ] Add `app/api/studio/profile/route.ts` (GET/POST/PATCH) with opaque `profileId` + owner token cookie/header handling (never keyed solely by Riot ID).
-- [ ] Add `app/api/studio/sensitivity/route.ts` (list history, record new sensitivity config).
-- [ ] Add `app/api/studio/sessions/route.ts` (create planned experiment session, submit trials + separate subjective reports, complete session).
-- [ ] Add `app/api/studio/summary/route.ts` (multi-dimensional summary + adaptation state + evidence gate output).
-- [ ] Add API integration tests.
+## Phase 2 — Studio API & Profile Management *(Complete)*
+- [x] Add `lib/sensitivity/owner.ts` (`HttpOnly` cookie owner token + SHA-256 `owner_key_hash`, never keyed solely by Riot ID).
+- [x] Add `app/api/studio/profile/route.ts` (GET/POST/PATCH) with owner isolation.
+- [x] Add `app/api/studio/sensitivity/route.ts` (list history + physical constraint notes, record new immutable sensitivity config).
+- [x] Add `app/api/studio/sessions/route.ts` (create planned experiment session, submit objective trials with explicit geometry separation + separate subjective reports, complete session).
+- [x] Add `app/api/studio/summary/route.ts` (multi-dimensional summary + matched-cell adaptation state + strengthened evidence gate output + subjective-objective tension detection).
+- [ ] Add dedicated HTTP-level API route integration tests (deferred to expand with UI/comparison flow).
 
 ## Phase 3 — Studio UI Shell & Player Profile Screens
 - [ ] Add `Studio` nav pill to `components/AppHeader.tsx`.

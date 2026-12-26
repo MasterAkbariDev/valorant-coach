@@ -31,6 +31,7 @@ import {
   evaluateEvidenceGates,
 } from "../recommendations";
 import { createAimRepository, migrateAimSchema } from "../repository";
+import { generateOwnerToken, hashOwnerToken, profileOwnedBy } from "../owner";
 import type { ScenarioCellSummary, SubjectiveReport, TrialRecord } from "../types";
 
 function buildFlickTrial(args: {
@@ -499,6 +500,17 @@ test("SQLite migrations v1+v2 are idempotent and preserve legacy tables", () => 
   assert.equal(loadedTrials[0].movementAmplitudeBand, "large");
   assert.equal(loadedTrials[0].targetRangeM, 35);
   assert.equal(loadedTrials[0].targetAngularSizeDeg, 2);
+
+  // Owner isolation helpers + listProfilesByOwner + getSession
+  const token = generateOwnerToken();
+  const hash = hashOwnerToken(token);
+  assert.ok(hash.startsWith("sha256:"));
+  assert.equal(hash.includes(token), false);
+  assert.equal(profileOwnedBy(profile, "sha256:owner-a"), true);
+  assert.equal(profileOwnedBy(profile, "sha256:owner-b"), false);
+  assert.equal(repo.listProfilesByOwner("sha256:owner-a").length, 1);
+  assert.equal(repo.listProfilesByOwner("sha256:owner-b").length, 0);
+  assert.equal(repo.getSession(session.id)?.protocol, "baseline");
 
   database.close();
 });

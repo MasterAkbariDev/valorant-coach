@@ -279,6 +279,36 @@ export function createAimRepository(database: Database.Database) {
     };
   }
 
+  function listProfilesByOwner(ownerKeyHash: string): PlayerProfile[] {
+    const rows = database
+      .prepare<
+        [string],
+        {
+          id: string;
+          owner_key_hash: string | null;
+          display_label: string;
+          linked_riot_id: string | null;
+          linked_region: string | null;
+          hardware_json: string;
+          active_sensitivity_config_id: string | null;
+          created_at: number;
+          updated_at: number;
+        }
+      >("SELECT * FROM aim_player_profiles WHERE owner_key_hash = ? ORDER BY updated_at DESC")
+      .all(ownerKeyHash);
+    return rows.map((row) => ({
+      id: row.id,
+      ownerKeyHash: row.owner_key_hash,
+      displayLabel: row.display_label,
+      linkedRiotId: row.linked_riot_id,
+      linkedRegion: row.linked_region as RiotRegionCode | null,
+      hardware: parseJson<HardwareConfig>(row.hardware_json, "aim_player_profiles.hardware_json"),
+      activeSensitivityConfigId: row.active_sensitivity_config_id,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
   function saveProfile(profile: PlayerProfile): void {
     database
       .prepare(
@@ -399,6 +429,37 @@ export function createAimRepository(database: Database.Database) {
         session.startedAt,
         session.completedAt,
       );
+  }
+
+  function getSession(sessionId: string): ExperimentSession | null {
+    const row = database
+      .prepare<
+        [string],
+        {
+          id: string;
+          profile_id: string;
+          protocol: string;
+          status: string;
+          randomization_seed: string | null;
+          block_order_json: string;
+          metadata_json: string;
+          started_at: number;
+          completed_at: number | null;
+        }
+      >("SELECT * FROM aim_experiment_sessions WHERE id = ?")
+      .get(sessionId);
+    if (!row) return null;
+    return {
+      id: row.id,
+      profileId: row.profile_id,
+      protocol: row.protocol as ExperimentSession["protocol"],
+      status: row.status as ExperimentSession["status"],
+      randomizationSeed: row.randomization_seed,
+      blockOrder: parseJson<PlannedBlock[]>(row.block_order_json, "aim_experiment_sessions.block_order_json"),
+      metadata: parseJson<SessionMetadata>(row.metadata_json, "aim_experiment_sessions.metadata_json"),
+      startedAt: row.started_at,
+      completedAt: row.completed_at,
+    };
   }
 
   function listSessions(profileId: string): ExperimentSession[] {
@@ -733,9 +794,11 @@ export function createAimRepository(database: Database.Database) {
 
   return {
     getProfile,
+    listProfilesByOwner,
     saveProfile,
     insertSensitivityConfig,
     listSensitivityConfigs,
+    getSession,
     saveSession,
     listSessions,
     insertTrial,
