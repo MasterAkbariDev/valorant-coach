@@ -13,7 +13,7 @@ import {
   describePhysicalConstraints,
 } from "@/lib/sensitivity/player-profile";
 import { getAimRepository } from "@/lib/sensitivity/repository";
-import { validateHardwareConfig, validateRiotLink } from "@/lib/sensitivity/validation";
+import { validateHardwareConfig, validateRiotLink, validateSensitivityInput } from "@/lib/sensitivity/validation";
 import type { HardwareConfig, RiotRegionCode } from "@/lib/sensitivity/types";
 
 export const dynamic = "force-dynamic";
@@ -64,6 +64,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, error: linkCheck.errors.join("; ") }, { status: 400 });
     }
 
+    let initialConfig = null;
+    let physicalConstraints: string[] = [];
+    if (body.initialSensitivity !== undefined && body.initialSensitivity !== null) {
+      if (typeof body.initialSensitivity !== "object") {
+        return NextResponse.json(
+          { ok: false, error: "initialSensitivity must be an object." },
+          { status: 400 },
+        );
+      }
+      const sensCheck = validateSensitivityInput({
+        valorantSensitivity: body.initialSensitivity.valorantSensitivity,
+        scopedMultiplier: body.initialSensitivity.scopedMultiplier,
+        dpi: hwCheck.value.mouseDpi,
+        source: "manual",
+      });
+      if (!sensCheck.ok) {
+        return NextResponse.json({ ok: false, error: sensCheck.errors.join("; ") }, { status: 400 });
+      }
+    }
+
     const existingOwnerHash = getOwnerKeyHash(request);
     const freshToken = existingOwnerHash ? null : generateOwnerToken();
     const ownerKeyHash = existingOwnerHash ?? hashOwnerToken(freshToken!);
@@ -77,11 +97,6 @@ export async function POST(request: NextRequest) {
       linkedRegion: linkCheck.value.linkedRegion,
     });
 
-    const repo = getAimRepository();
-    repo.saveProfile(profile);
-
-    let initialConfig = null;
-    let physicalConstraints: string[] = [];
     if (body.initialSensitivity) {
       initialConfig = createSensitivityConfig({
         id: crypto.randomUUID(),
@@ -93,10 +108,12 @@ export async function POST(request: NextRequest) {
         source: "manual",
         note: body.initialSensitivity.note ?? "Initial baseline configuration",
       });
-      repo.insertSensitivityConfig(initialConfig, true);
       profile.activeSensitivityConfigId = initialConfig.id;
       physicalConstraints = describePhysicalConstraints(profile.hardware, initialConfig.derived);
     }
+
+    const repo = getAimRepository();
+    repo.saveProfileWithInitialSensitivity(profile, initialConfig);
 
     const response = NextResponse.json(
       {

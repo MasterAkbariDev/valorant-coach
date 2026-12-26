@@ -7,9 +7,10 @@ let db: Database.Database | null = null;
 
 export function getDb() {
   if (db) return db;
-  const dir = path.join(process.cwd(), "data");
-  fs.mkdirSync(dir, { recursive: true });
-  db = new Database(path.join(dir, "coach.db"));
+  const customPath = process.env.COACH_DB_PATH?.trim();
+  const dbPath = customPath || path.join(process.cwd(), "data", "coach.db");
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  db = new Database(dbPath);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(`
@@ -28,6 +29,14 @@ export function getDb() {
     );
   `);
   return db;
+}
+
+/** Closes the shared SQLite handle (used by isolated integration tests). */
+export function closeDb() {
+  if (db) {
+    db.close();
+    db = null;
+  }
 }
 
 export function playerKey(name: string, tag: string, region: string) {

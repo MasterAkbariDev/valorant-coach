@@ -338,6 +338,42 @@ export function createAimRepository(database: Database.Database) {
       );
   }
 
+  function saveProfileWithInitialSensitivity(
+    profile: PlayerProfile,
+    initialConfig: SensitivityConfig | null,
+  ): void {
+    const tx = database.transaction(() => {
+      saveProfile(profile);
+      if (initialConfig) {
+        database
+          .prepare(
+            `INSERT INTO aim_sensitivity_configs (
+               id, profile_id, valorant_sensitivity, scoped_multiplier, dpi,
+               edpi, cm_per_360, source, note, created_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run(
+            initialConfig.id,
+            initialConfig.profileId,
+            initialConfig.valorantSensitivity,
+            initialConfig.scopedMultiplier,
+            initialConfig.dpi,
+            initialConfig.derived.edpi,
+            initialConfig.derived.cmPer360,
+            initialConfig.source,
+            initialConfig.note,
+            initialConfig.createdAt,
+          );
+        database
+          .prepare(
+            "UPDATE aim_player_profiles SET active_sensitivity_config_id = ?, updated_at = ? WHERE id = ?",
+          )
+          .run(initialConfig.id, profile.updatedAt, profile.id);
+      }
+    });
+    tx();
+  }
+
   function insertSensitivityConfig(config: SensitivityConfig, setActive = true): void {
     const tx = database.transaction(() => {
       database
@@ -796,6 +832,7 @@ export function createAimRepository(database: Database.Database) {
     getProfile,
     listProfilesByOwner,
     saveProfile,
+    saveProfileWithInitialSensitivity,
     insertSensitivityConfig,
     listSensitivityConfigs,
     getSession,
@@ -814,11 +851,14 @@ export function createAimRepository(database: Database.Database) {
 }
 
 let defaultRepository: ReturnType<typeof createAimRepository> | null = null;
+let defaultRepositoryDb: Database.Database | null = null;
 
 /** Shared repository bound to the app's primary SQLite database (`data/coach.db`). */
 export function getAimRepository() {
-  if (!defaultRepository) {
-    defaultRepository = createAimRepository(getDb());
+  const currentDb = getDb();
+  if (!defaultRepository || defaultRepositoryDb !== currentDb) {
+    defaultRepository = createAimRepository(currentDb);
+    defaultRepositoryDb = currentDb;
   }
   return defaultRepository;
 }

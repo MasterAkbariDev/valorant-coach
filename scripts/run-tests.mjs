@@ -4,11 +4,18 @@ import os from "node:os";
 import path from "node:path";
 
 const repoRoot = process.cwd();
-const testDir = path.join(repoRoot, "lib", "sensitivity", "__tests__");
-const testFiles = fs
-  .readdirSync(testDir)
-  .filter((name) => name.endsWith(".test.ts"))
-  .map((name) => path.join(testDir, name).replaceAll("\\", "/"));
+const testDirs = [
+  path.join(repoRoot, "lib", "sensitivity", "__tests__"),
+  path.join(repoRoot, "app", "api", "studio", "__tests__"),
+];
+const testFiles = testDirs.flatMap((dir) => {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".test.ts"))
+    .sort()
+    .map((name) => path.join(dir, name).replaceAll("\\", "/"));
+});
 
 if (!testFiles.length) {
   console.error("No test files found.");
@@ -58,7 +65,24 @@ try {
     return path.join(outDir, rel);
   });
 
-  const run = spawnSync(process.execPath, ["--test", ...compiledTests], {
+  const aliasLoaderPath = path.join(tmpDir, "register-alias.cjs");
+  fs.writeFileSync(
+    aliasLoaderPath,
+    `const Module = require("node:module");
+const path = require("node:path");
+const outDir = ${JSON.stringify(outDir)};
+const orig = Module._resolveFilename;
+Module._resolveFilename = function (request, parent, isMain, options) {
+  if (request.startsWith("@/")) {
+    const mapped = path.join(outDir, request.slice(2));
+    return orig.call(this, mapped, parent, isMain, options);
+  }
+  return orig.call(this, request, parent, isMain, options);
+};
+`,
+  );
+
+  const run = spawnSync(process.execPath, ["--require", aliasLoaderPath, "--test", ...compiledTests], {
     stdio: "inherit",
     cwd: repoRoot,
     env: {

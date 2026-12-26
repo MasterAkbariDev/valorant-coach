@@ -192,9 +192,54 @@ export async function POST(request: NextRequest) {
       if (!session || session.profileId !== profile.id) {
         return NextResponse.json({ ok: false, error: "Session not found." }, { status: 404 });
       }
+      if (session.status === "completed" || session.status === "aborted") {
+        return NextResponse.json(
+          { ok: false, error: `Cannot record trials on a ${session.status} session.` },
+          { status: 400 },
+        );
+      }
       const ownedConfigIds = new Set(repo.listSensitivityConfigs(profile.id).map((c) => c.id));
       if (!ownedConfigIds.has(body.sensitivityConfigId)) {
         return NextResponse.json({ ok: false, error: "Invalid sensitivityConfigId." }, { status: 400 });
+      }
+      const scenarioId = body.scenarioId.trim();
+      const plannedBlocksForConfig = session.blockOrder.filter(
+        (block) => block.sensitivityConfigId === body.sensitivityConfigId,
+      );
+      if (!plannedBlocksForConfig.length) {
+        return NextResponse.json(
+          { ok: false, error: "sensitivityConfigId is not part of this session's planned configurations." },
+          { status: 400 },
+        );
+      }
+      const plannedScenarioIds = new Set(
+        plannedBlocksForConfig.flatMap((block) => block.scenarioIds),
+      );
+      if (!plannedScenarioIds.has(scenarioId)) {
+        return NextResponse.json(
+          { ok: false, error: "scenarioId is not part of this session's planned scenarios." },
+          { status: 400 },
+        );
+      }
+      if (
+        typeof body.blockIndex !== "number" ||
+        !Number.isInteger(body.blockIndex) ||
+        body.blockIndex < 0
+      ) {
+        return NextResponse.json(
+          { ok: false, error: "blockIndex must be a non-negative integer." },
+          { status: 400 },
+        );
+      }
+      if (
+        typeof body.trialIndex !== "number" ||
+        !Number.isInteger(body.trialIndex) ||
+        body.trialIndex < 0
+      ) {
+        return NextResponse.json(
+          { ok: false, error: "trialIndex must be a non-negative integer." },
+          { status: 400 },
+        );
       }
       const telCheck = validateTrialTelemetry(body.telemetry);
       if (!telCheck.ok) {
@@ -232,7 +277,7 @@ export async function POST(request: NextRequest) {
         sessionId: session.id,
         profileId: profile.id,
         sensitivityConfigId: body.sensitivityConfigId,
-        scenarioId: body.scenarioId.trim(),
+        scenarioId,
         mode: body.mode,
         engagementType,
         distanceBand,
@@ -240,8 +285,8 @@ export async function POST(request: NextRequest) {
         targetRangeM: telemetry.targetRangeM ?? null,
         targetAngularSizeDeg: resolveTargetAngularSizeDeg(telemetry),
         blockRole,
-        blockIndex: Number.isInteger(body.blockIndex) ? body.blockIndex! : 0,
-        trialIndex: Number.isInteger(body.trialIndex) ? body.trialIndex! : 0,
+        blockIndex: body.blockIndex,
+        trialIndex: body.trialIndex,
         isCarryoverWindow: Boolean(body.isCarryoverWindow),
         telemetry,
         metrics: computeTrialMetrics(body.mode, telemetry),
@@ -266,11 +311,57 @@ export async function POST(request: NextRequest) {
       if (!subCheck.ok) {
         return NextResponse.json({ ok: false, error: subCheck.errors.join("; ") }, { status: 400 });
       }
+
+      let verifiedSession = null;
+      if (body.sessionId !== undefined && body.sessionId !== null) {
+        if (typeof body.sessionId !== "string" || !body.sessionId.trim()) {
+          return NextResponse.json({ ok: false, error: "Invalid sessionId." }, { status: 400 });
+        }
+        verifiedSession = repo.getSession(body.sessionId);
+        if (!verifiedSession || verifiedSession.profileId !== profile.id) {
+          return NextResponse.json({ ok: false, error: "Session not found." }, { status: 404 });
+        }
+      }
+
+      let verifiedConfigId: string | null = null;
+      if (body.sensitivityConfigId !== undefined && body.sensitivityConfigId !== null) {
+        if (typeof body.sensitivityConfigId !== "string" || !body.sensitivityConfigId.trim()) {
+          return NextResponse.json(
+            { ok: false, error: "Invalid sensitivityConfigId." },
+            { status: 400 },
+          );
+        }
+        const ownedConfigIds = new Set(repo.listSensitivityConfigs(profile.id).map((c) => c.id));
+        if (!ownedConfigIds.has(body.sensitivityConfigId)) {
+          return NextResponse.json(
+            { ok: false, error: "Sensitivity configuration not found for this profile." },
+            { status: 400 },
+          );
+        }
+        if (verifiedSession) {
+          const sessionConfigIds = new Set(
+            verifiedSession.blockOrder.map((block) => block.sensitivityConfigId),
+          );
+          if (!sessionConfigIds.has(body.sensitivityConfigId)) {
+            return NextResponse.json(
+              {
+                ok: false,
+                error: "sensitivityConfigId is not part of the referenced session.",
+              },
+              { status: 400 },
+            );
+          }
+        }
+        verifiedConfigId = body.sensitivityConfigId;
+      } else if (!verifiedSession) {
+        verifiedConfigId = profile.activeSensitivityConfigId ?? null;
+      }
+
       const report = {
         id: crypto.randomUUID(),
         profileId: profile.id,
-        sessionId: body.sessionId ?? null,
-        sensitivityConfigId: body.sensitivityConfigId ?? profile.activeSensitivityConfigId ?? null,
+        sessionId: verifiedSession?.id ?? null,
+        sensitivityConfigId: verifiedConfigId,
         ...subCheck.value,
         recordedAt: Date.now(),
       };

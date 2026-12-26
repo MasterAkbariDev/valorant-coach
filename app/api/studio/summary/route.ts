@@ -30,6 +30,13 @@ export async function GET(request: NextRequest) {
   }
 
   const configs = repo.listSensitivityConfigs(profile.id);
+  const ownedConfigIds = new Set(configs.map((c) => c.id));
+  if (configIdParam && !ownedConfigIds.has(configIdParam)) {
+    return NextResponse.json(
+      { ok: false, error: "Sensitivity configuration not found for this profile." },
+      { status: 404 },
+    );
+  }
   const activeConfigId =
     configIdParam || profile.activeSensitivityConfigId || configs[0]?.id || null;
 
@@ -38,10 +45,13 @@ export async function GET(request: NextRequest) {
       ok: true,
       profileId: profile.id,
       activeSensitivityConfigId: null,
+      sessionCount: 0,
+      matchedCellKeys: [],
       summaries: [],
       adaptation: null,
       evidenceGates: null,
       tensions: [],
+      latestSubjective: null,
     });
   }
 
@@ -59,7 +69,6 @@ export async function GET(request: NextRequest) {
 
   const exposures: ExposureSnapshot[] = [];
   const allActiveTrials = [];
-  const sessionTrialsByConfig = new Map<string, ReturnType<typeof repo.listTrialsForSession>>();
 
   for (const session of sessions) {
     const trials = repo.listTrialsForSession(session.id);
@@ -87,11 +96,6 @@ export async function GET(request: NextRequest) {
           familiarity: sessionFamiliarity,
         });
       }
-    }
-    for (const t of trials) {
-      const bucket = sessionTrialsByConfig.get(`${session.id}::${t.sensitivityConfigId}`);
-      if (bucket) bucket.push(t);
-      else sessionTrialsByConfig.set(`${session.id}::${t.sensitivityConfigId}`, [t]);
     }
   }
 
