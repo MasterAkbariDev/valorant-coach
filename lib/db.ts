@@ -5,12 +5,13 @@ import type { MatchAdvice, MatchReview } from "@/types/analysis";
 
 let db: Database.Database | null = null;
 
-function getDb() {
+export function getDb() {
   if (db) return db;
   const dir = path.join(process.cwd(), "data");
   fs.mkdirSync(dir, { recursive: true });
   db = new Database(path.join(dir, "coach.db"));
   db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
   db.exec(`
     CREATE TABLE IF NOT EXISTS advice (
       player_key TEXT PRIMARY KEY,

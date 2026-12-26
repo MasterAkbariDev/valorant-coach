@@ -1,0 +1,54 @@
+# Roadmap — Aim Adaptation Studio
+
+Estimated progression across focused sessions.
+
+## Phase 1 — Foundation *(Complete in this run)*
+- [x] Dedicated branch `feat/aim-adaptation-studio-foundation`.
+- [x] Complete architecture, scientific, product, data, AI, and continuation docs.
+- [x] Core TypeScript domain models in `lib/sensitivity/` with strict separation of subjective and objective data.
+- [x] Zero-dependency validation helpers.
+- [x] Deterministic foundational math: VALORANT sensitivity/yaw, mousepad sweep ratio, trial overshoot/undershoot/smoothness/tracking/fatigue calculations, seeded counterbalanced ordering, adaptation state helpers, evidence gates.
+- [x] Versioned, idempotent SQLite migrations & repository (`aim_*` tables) leaving `advice` and `match_reviews` untouched.
+- [x] Foundational `node:test` unit tests covering math, validation, conflict detection, and in-memory SQLite persistence.
+
+## Phase 2 — Studio API & Profile Management
+- [ ] Add `app/api/studio/profile/route.ts` (GET/POST/PATCH) with opaque `profileId` + owner token cookie/header handling (never keyed solely by Riot ID).
+- [ ] Add `app/api/studio/sensitivity/route.ts` (list history, record new sensitivity config).
+- [ ] Add `app/api/studio/sessions/route.ts` (create planned experiment session, submit trials + separate subjective reports, complete session).
+- [ ] Add `app/api/studio/summary/route.ts` (multi-dimensional summary + adaptation state + evidence gate output).
+- [ ] Add API integration tests.
+
+## Phase 3 — Studio UI Shell & Player Profile Screens
+- [ ] Add `Studio` nav pill to `components/AppHeader.tsx`.
+- [ ] Create `app/studio/page.tsx` respecting existing theme tokens (`crimson`, `ion`, `protocol`, `radiant`).
+- [ ] Build profile setup wizard (hardware, DPI, mousepad usable width, grip, aiming style, current sensitivity, optional Riot ID link).
+- [ ] Build sensitivity history view & subjective check-in form (comfort / confidence / fatigue / familiarity kept distinct).
+- [ ] Build multi-dimensional profile dashboard (no single composite score; close vs long, flick vs tracking).
+
+## Phase 4 — Calibrated 3D Aim Laboratory (MVP)
+- [ ] Evaluate and install `three`, `@react-three/fiber`, `@react-three/drei` (and `@types/three`).
+- [ ] Build dynamically imported client-only (`ssr: false`) 3D viewport with Pointer Lock raw input calibration (`0.07 deg/count`).
+- [ ] Add calibration check widget (verify 360° swipe matches physical `cm/360°`).
+- [ ] Implement initial core scenarios:
+  - Precision / micro-adjustment
+  - Short / medium / long-range flicking (with trajectory sampling)
+  - Smooth tracking & direction reversal tracking
+- [ ] Stream objective angular telemetry into `aim_trials` and prompt separate post-block subjective check-in.
+
+## Phase 5 — Experiment & Adaptation Engine Expansion
+- [ ] Multi-block controlled comparison runner (`ABBA` / Latin square with washout & carryover window tagging).
+- [ ] Learning-curve charts (within-session and cross-session per dimension).
+- [ ] Delayed retention test scheduler & comparison view.
+- [ ] Extended scenarios: close-range wide engagements, target switching, tactical peeks.
+
+## Phase 6 — AI Coach Integration
+- [ ] Create `lib/sensitivity/coach.ts` reusing `lib/ai/coach.ts` (`generateCoachText`).
+- [ ] Add structured prompt + JSON schema (`AI_COACH.md`) enforcing evidence gates, uncertainty, and subjective-objective tension reporting.
+- [ ] Add server-side guardrail verifier (rejects invented `evidenceRefs` or illegal gate overrides).
+- [ ] Add `app/api/studio/coach/route.ts` persisting to `aim_observations` and `aim_recommendations`.
+- [ ] Build Coach UI showing `TRAIN` / `TUNE` / `ADAPT` / `HOLD`, rejected alternatives, targeted questions, and next experiment launcher.
+
+## Phase 7 — Real-Game Contextual Validation
+- [ ] Connect optional linked Riot ID to existing HenrikDev client (`lib/valorant/*`).
+- [ ] Create validation period lifecycle (create, attach matches, post-match subjective check-in, close).
+- [ ] Display contextual match trend clearly labeled as non-causal alongside lab retention data.
