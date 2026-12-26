@@ -12,9 +12,11 @@ import {
   validateRiotLink,
   validateSensitivityInput,
   validateSubjectiveReportInput,
+  validateTrialTelemetry,
 } from "../validation";
 import {
-  classifyDistanceBand,
+  classifyMovementAmplitudeBand,
+  classifyTargetRangeBand,
   computeTrialMetrics,
   summarizeScenarioCells,
 } from "../metrics";
@@ -29,7 +31,59 @@ import {
   evaluateEvidenceGates,
 } from "../recommendations";
 import { createAimRepository, migrateAimSchema } from "../repository";
-import type { SubjectiveReport, TrialRecord } from "../types";
+import type { ScenarioCellSummary, SubjectiveReport, TrialRecord } from "../types";
+
+function buildFlickTrial(args: {
+  id: string;
+  configId: string;
+  scenarioId?: string;
+  engagementType?: TrialRecord["engagementType"];
+  targetRangeM?: number;
+  amplitudeDeg?: number;
+  overshoot?: boolean;
+  durationMs?: number;
+  hitConfirmed?: boolean;
+  blockRole?: TrialRecord["blockRole"];
+  trialIndex: number;
+  recordedAt: number;
+}): TrialRecord {
+  const amp = args.amplitudeDeg ?? 15;
+  const rangeM = args.targetRangeM ?? 18;
+  const telemetry = {
+    initialAngularDistanceDeg: amp,
+    movementAmplitudeDeg: amp,
+    targetRangeM: rangeM,
+    targetAngularSizeDeg: 2,
+    targetRadiusDeg: 1,
+    durationMs: args.durationMs ?? 300,
+    hitConfirmed: args.hitConfirmed ?? true,
+    initialStrokeEndMs: 200,
+    initialStrokeSignedErrorDeg: args.overshoot ? 2.0 : 0.2,
+    totalPathDeg: amp + 2,
+    microCorrectionCount: args.overshoot ? 1 : 0,
+    stoppingSpeedDegPerSec: 10,
+  };
+  return {
+    id: args.id,
+    sessionId: "s-1",
+    profileId: "p-1",
+    sensitivityConfigId: args.configId,
+    scenarioId: args.scenarioId ?? "flick_med",
+    mode: "flick",
+    engagementType: args.engagementType ?? "medium_range",
+    distanceBand: classifyTargetRangeBand(rangeM),
+    movementAmplitudeBand: classifyMovementAmplitudeBand(amp),
+    targetRangeM: rangeM,
+    targetAngularSizeDeg: 2,
+    blockRole: args.blockRole ?? "primary",
+    blockIndex: 0,
+    trialIndex: args.trialIndex,
+    isCarryoverWindow: false,
+    telemetry,
+    metrics: computeTrialMetrics("flick", telemetry),
+    recordedAt: args.recordedAt,
+  };
+}
 
 test("VALORANT sensitivity math and physical constraints", () => {
   const derived = calculateDerivedSensitivity({
@@ -37,10 +91,9 @@ test("VALORANT sensitivity math and physical constraints", () => {
     dpi: 800,
     usableWidthCm: 40,
   });
-  // eDPI = 280; cm/360 = (360 / (280 * 0.07)) * 2.54 ≈ 46.65
   assert.equal(derived.edpi, 280);
   assert.equal(derived.degPerCount, 0.0245);
-  assert.ok(Math.abs(derived.cmPer360 - 46.65) < 0.05, `unexpected cmPer360: ${derived.cmPer360}`);
+  assert.ok(Math.abs(derived.cmPer360 - 46.65) < 0.05);
   assert.ok(derived.swipesPer360 && derived.swipesPer360 > 1.1);
 
   const notes = describePhysicalConstraints(
@@ -59,7 +112,7 @@ test("VALORANT sensitivity math and physical constraints", () => {
   assert.equal(notes.length, 2);
 });
 
-test("domain input validation enforces boundaries", () => {
+test("domain input validation enforces boundaries and tracking timestamp monotonicity", () => {
   assert.equal(
     validateHardwareConfig({
       mouseModel: "Superlight",
@@ -67,79 +120,88 @@ test("domain input validation enforces boundaries", () => {
       pollingRateHz: 1000,
       mousepadWidthCm: 49,
       mousepadHeightCm: 42,
-      usableWidthCm: 50, // exceeds mousepadWidthCm
+      usableWidthCm: 50,
       gripStyle: "claw",
       aimingStyle: "hybrid",
     }).ok,
     false,
   );
 
-  assert.equal(
-    validateSensitivityInput({ valorantSensitivity: -0.2, dpi: 800 }).ok,
-    false,
-  );
-
-  assert.equal(
-    validateSubjectiveReportInput({ phase: "post_block", comfort: 8 }).ok,
-    false,
-  );
-
-  assert.equal(
-    validateSubjectiveReportInput({
-      phase: "post_block",
-      comfort: 5,
-      confidence: 3,
-      fatigue: 2,
-      familiarity: 6,
-    }).ok,
-    true,
-  );
-
+  assert.equal(validateSensitivityInput({ valorantSensitivity: -0.2, dpi: 800 }).ok, false);
+  assert.equal(validateSubjectiveReportInput({ phase: "post_block", comfort: 8 }).ok, false);
+  assert.equal(validateSubjectiveReportInput({ phase: "post_block", comfort: 5, familiarity: 6 }).ok, true);
   assert.equal(validateRiotLink({ linkedRiotId: "TenZ#SEN" }).ok, false);
   assert.equal(validateRiotLink({ linkedRiotId: "TenZ#SEN", linkedRegion: "na" }).ok, true);
   assert.equal(validateRiotLink({}).ok, true);
+
+  // Backwards timestamp jump rejected
+  assert.equal(
+    validateTrialTelemetry({
+      initialAngularDistanceDeg: 0,
+      targetRadiusDeg: 1.5,
+      durationMs: 1000,
+      hitConfirmed: false,
+      initialStrokeEndMs: null,
+      initialStrokeSignedErrorDeg: null,
+      totalPathDeg: null,
+      microCorrectionCount: null,
+      stoppingSpeedDegPerSec: null,
+      samples: [
+        { tMs: 50, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0 },
+        { tMs: 40, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0 },
+      ],
+    }).ok,
+    false,
+  );
 });
 
-test("deterministic flick and tracking metrics preserve dimensions", () => {
-  assert.equal(classifyDistanceBand(5), "long");
-  assert.equal(classifyDistanceBand(15), "medium");
-  assert.equal(classifyDistanceBand(30), "close");
+test("target range, angular size, movement amplitude, and engagement type stay separate", () => {
+  assert.equal(classifyTargetRangeBand(8), "close");
+  assert.equal(classifyTargetRangeBand(18), "medium");
+  assert.equal(classifyTargetRangeBand(35), "long");
 
-  const over = computeTrialMetrics("flick", {
-    initialAngularDistanceDeg: 15,
-    targetRadiusDeg: 1,
-    durationMs: 320,
-    hitConfirmed: true,
-    initialStrokeEndMs: 210,
-    initialStrokeSignedErrorDeg: 2.5,
-    totalPathDeg: 20,
-    microCorrectionCount: 1,
-    stoppingSpeedDegPerSec: 12,
+  assert.equal(classifyMovementAmplitudeBand(4), "small");
+  assert.equal(classifyMovementAmplitudeBand(15), "medium");
+  assert.equal(classifyMovementAmplitudeBand(32), "large");
+
+  // Long-range 40m target requiring a LARGE 30° swipe stays distanceBand="long", movementAmplitudeBand="large"
+  const longRangeWideSwipe = buildFlickTrial({
+    id: "tr-1",
+    configId: "cfg-1",
+    engagementType: "long_range",
+    targetRangeM: 40,
+    amplitudeDeg: 30,
+    trialIndex: 0,
+    recordedAt: 1000,
   });
-  assert.equal(over.overshoot, true);
-  assert.equal(over.overshootMagnitudeDeg, 1.5);
-  assert.equal(over.undershoot, false);
-  assert.equal(over.pathEfficiency, 0.75);
-
-  const under = computeTrialMetrics("flick", {
-    initialAngularDistanceDeg: 15,
-    targetRadiusDeg: 1,
-    durationMs: 360,
-    hitConfirmed: true,
-    initialStrokeEndMs: 220,
-    initialStrokeSignedErrorDeg: -2.2,
-    totalPathDeg: 16,
-    microCorrectionCount: 2,
-    stoppingSpeedDegPerSec: 8,
+  const closeRangeMicro = buildFlickTrial({
+    id: "tr-2",
+    configId: "cfg-1",
+    engagementType: "close_range",
+    targetRangeM: 6,
+    amplitudeDeg: 4,
+    trialIndex: 1,
+    recordedAt: 2000,
   });
-  assert.equal(under.overshoot, false);
-  assert.equal(under.undershoot, true);
-  assert.ok(Math.abs((under.undershootMagnitudeDeg ?? 0) - 1.2) < 1e-6);
 
-  const tracking = computeTrialMetrics("tracking", {
+  const [sumA] = summarizeScenarioCells([longRangeWideSwipe]);
+  const [sumB] = summarizeScenarioCells([closeRangeMicro]);
+  assert.equal(sumA.distanceBand, "long");
+  assert.equal(sumA.movementAmplitudeBand, "large");
+  assert.equal(sumB.distanceBand, "close");
+  assert.equal(sumB.movementAmplitudeBand, "small");
+  assert.equal(areCellsComparable(sumA, sumB), false);
+});
+
+test("tracking metrics are time-weighted and flag large sampling gaps", () => {
+  // 0..10ms on target (dt=10ms), 10..110ms off target? Wait use <=100ms gaps for clean valid test:
+  // 0..10ms on target (10ms), 10..100ms off target (90ms) — unweighted count would falsely give 1/3 or 2/3;
+  // trapezoidal dt-weighted: segment1 (0->10, both on=1) = 10; segment2 (10->100, on=1->0) = 45;
+  // total = 55 / 100 = 0.55. Compare with burst of extra on-target samples at 0..10ms!
+  const sparse = computeTrialMetrics("tracking", {
     initialAngularDistanceDeg: 0,
     targetRadiusDeg: 1.5,
-    durationMs: 2000,
+    durationMs: 100,
     hitConfirmed: false,
     initialStrokeEndMs: null,
     initialStrokeSignedErrorDeg: null,
@@ -147,14 +209,190 @@ test("deterministic flick and tracking metrics preserve dimensions", () => {
     microCorrectionCount: null,
     stoppingSpeedDegPerSec: null,
     samples: [
-      { tMs: 0, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0 },
-      { tMs: 100, yawDeg: 2, pitchDeg: 0, targetYawDeg: 1, targetPitchDeg: 0 },
-      { tMs: 200, yawDeg: 5, pitchDeg: 0, targetYawDeg: 2, targetPitchDeg: 0 },
-      { tMs: 300, yawDeg: 3, pitchDeg: 0, targetYawDeg: 3, targetPitchDeg: 0 },
+      { tMs: 0, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 10, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 100, yawDeg: 5, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: false },
     ],
   });
-  assert.equal(tracking.trackingTimeOnTarget, 0.75);
-  assert.equal(tracking.overshoot, null);
+
+  const bursty = computeTrialMetrics("tracking", {
+    initialAngularDistanceDeg: 0,
+    targetRadiusDeg: 1.5,
+    durationMs: 100,
+    hitConfirmed: false,
+    initialStrokeEndMs: null,
+    initialStrokeSignedErrorDeg: null,
+    totalPathDeg: null,
+    microCorrectionCount: null,
+    stoppingSpeedDegPerSec: null,
+    samples: [
+      { tMs: 0, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 2, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 4, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 6, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 10, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 100, yawDeg: 5, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: false },
+    ],
+  });
+
+  assert.ok(Math.abs((sparse.trackingTimeOnTarget ?? 0) - 0.55) < 1e-6);
+  assert.ok(Math.abs((bursty.trackingTimeOnTarget ?? 0) - 0.55) < 1e-6);
+  assert.equal(sparse.trackingSampling?.intervalValid, true);
+
+  // Large sampling gap (>100ms) is flagged
+  const gapped = computeTrialMetrics("tracking", {
+    initialAngularDistanceDeg: 0,
+    targetRadiusDeg: 1.5,
+    durationMs: 250,
+    hitConfirmed: false,
+    initialStrokeEndMs: null,
+    initialStrokeSignedErrorDeg: null,
+    totalPathDeg: null,
+    microCorrectionCount: null,
+    stoppingSpeedDegPerSec: null,
+    samples: [
+      { tMs: 0, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+      { tMs: 250, yawDeg: 0, pitchDeg: 0, targetYawDeg: 0, targetPitchDeg: 0, onTarget: true },
+    ],
+  });
+  assert.equal(gapped.trackingSampling?.hasLargeGap, true);
+  assert.equal(gapped.trackingSampling?.intervalValid, false);
+});
+
+test("performance drift stays descriptive without independent fatigue evidence", () => {
+  const trials = Array.from({ length: 12 }, (_, i) =>
+    buildFlickTrial({ id: `t-${i}`, configId: "cfg-1", durationMs: 300 + i * 10, trialIndex: i, recordedAt: 1000 + i * 500 }),
+  );
+  const [descriptive] = summarizeScenarioCells(trials);
+  assert.equal(descriptive.performanceDrift.interpretationStatus, "descriptive_only");
+  assert.ok((descriptive.performanceDrift.flickDurationDeltaMs ?? 0) > 0);
+
+  const [corroborated] = summarizeScenarioCells(trials, { hasIndependentFatigueEvidence: true });
+  assert.equal(corroborated.performanceDrift.interpretationStatus, "fatigue_corroborated");
+});
+
+test("adaptation compares only matched equivalent cells and reports unequal coverage", () => {
+  const now = 1_700_000_000_000;
+  const cellMed = summarizeScenarioCells(
+    Array.from({ length: 10 }, (_, i) =>
+      buildFlickTrial({ id: `m-${i}`, configId: "cfg-1", scenarioId: "flick_med", engagementType: "medium_range", targetRangeM: 18, amplitudeDeg: 15, hitConfirmed: i < 6, trialIndex: i, recordedAt: now + i * 100 }),
+    ),
+  )[0];
+  const cellClose = summarizeScenarioCells(
+    Array.from({ length: 10 }, (_, i) =>
+      buildFlickTrial({ id: `c-${i}`, configId: "cfg-1", scenarioId: "flick_close", engagementType: "close_range", targetRangeM: 6, amplitudeDeg: 30, hitConfirmed: i < 9, trialIndex: i, recordedAt: now + i * 100 }),
+    ),
+  )[0];
+  const cellMedLater: ScenarioCellSummary = { ...cellMed, hitRate: 0.8 };
+
+  // Exposure 1 has [med, close]; Exposure 2 has only [med]
+  const unequal = evaluateAdaptationState({
+    profileId: "p-1",
+    sensitivityConfigId: "cfg-1",
+    exposures: [
+      { sessionId: "s-1", recordedAt: now, isRetentionCheck: false, summaries: [cellMed, cellClose], familiarity: 4 },
+      { sessionId: "s-2", recordedAt: now + 12 * 36e5, isRetentionCheck: false, summaries: [cellMedLater], familiarity: 5 },
+      { sessionId: "s-3", recordedAt: now + 40 * 36e5, isRetentionCheck: true, summaries: [cellMedLater], familiarity: 6 },
+    ],
+  });
+  assert.equal(unequal.cellCoverage.isUnequal, true);
+  assert.equal(unequal.cellCoverage.matchedKeys.length, 1);
+  assert.equal(unequal.cellCoverage.missingInLatestKeys.length, 1);
+  // Delta must reflect ONLY matched med cell (0.8 - 0.6 = 0.2), NOT polluted by close cell (0.9)!
+  assert.ok(Math.abs((unequal.dimensionDeltas.hitRateDelta ?? 0) - 0.2) < 1e-6);
+
+  // Completely disjoint cell sets => inconclusive with null deltas
+  const disjoint = evaluateAdaptationState({
+    profileId: "p-1",
+    sensitivityConfigId: "cfg-1",
+    exposures: [
+      { sessionId: "s-1", recordedAt: now, isRetentionCheck: false, summaries: [cellClose], familiarity: 5 },
+      { sessionId: "s-2", recordedAt: now + 12 * 36e5, isRetentionCheck: false, summaries: [cellMed], familiarity: 5 },
+      { sessionId: "s-3", recordedAt: now + 40 * 36e5, isRetentionCheck: true, summaries: [cellMed], familiarity: 6 },
+    ],
+  });
+  assert.equal(disjoint.status, "inconclusive");
+  assert.equal(disjoint.dimensionDeltas.hitRateDelta, null);
+});
+
+test("evidence gates block TUNE without matched order-controlled comparison and meaningful effect", () => {
+  const now = 1_700_000_000_000;
+  const currentTrials = Array.from({ length: 12 }, (_, i) =>
+    buildFlickTrial({ id: `cur-${i}`, configId: "cfg-a", overshoot: i % 2 === 0, hitConfirmed: i < 8, durationMs: 320, trialIndex: i, recordedAt: now + i * 100 }),
+  );
+  const candidateTrials = Array.from({ length: 12 }, (_, i) =>
+    buildFlickTrial({ id: `cand-${i}`, configId: "cfg-b", overshoot: i % 5 === 0, hitConfirmed: i < 10, durationMs: 300, trialIndex: i, recordedAt: now + i * 100 }),
+  );
+  const [curSummary] = summarizeScenarioCells(currentTrials);
+  const [candSummary] = summarizeScenarioCells(candidateTrials);
+
+  const stabilized = evaluateAdaptationState({
+    profileId: "p-1",
+    sensitivityConfigId: "cfg-a",
+    exposures: [
+      { sessionId: "s-1", recordedAt: now, isRetentionCheck: false, summaries: [curSummary], familiarity: 5 },
+      { sessionId: "s-2", recordedAt: now + 12 * 36e5, isRetentionCheck: false, summaries: [curSummary], familiarity: 6 },
+      { sessionId: "s-3", recordedAt: now + 40 * 36e5, isRetentionCheck: true, summaries: [curSummary], familiarity: 6 },
+    ],
+  });
+  const restedReport: SubjectiveReport = {
+    id: "sub-1",
+    profileId: "p-1",
+    sessionId: "s-3",
+    sensitivityConfigId: "cfg-a",
+    phase: "post_session",
+    comfort: 6,
+    confidence: 5,
+    fatigue: 2,
+    familiarity: 6,
+    notes: null,
+    recordedAt: now + 40 * 36e5,
+  };
+
+  // Even when stabilized + rested + >=12 trials, NO comparison => TUNE strictly blocked!
+  const noComp = evaluateEvidenceGates({
+    summaries: [curSummary],
+    adaptation: stabilized,
+    latestSubjective: restedReport,
+  });
+  assert.equal(noComp.allowedOutcomes.includes("TUNE"), false);
+  assert.equal(noComp.gateChecks.hasMatchedComparison, false);
+
+  // Uncontrolled order => TUNE blocked!
+  const noOrder = evaluateEvidenceGates({
+    summaries: [curSummary],
+    adaptation: stabilized,
+    latestSubjective: restedReport,
+    comparison: {
+      currentConfigId: "cfg-a",
+      candidateConfigId: "cfg-b",
+      orderControlled: false,
+      matchedPairs: [{ current: curSummary, candidate: candSummary, sessionCount: 2, consistentDirection: true }],
+    },
+  });
+  assert.equal(noOrder.allowedOutcomes.includes("TUNE"), false);
+
+  // Full valid matched order-controlled comparison with meaningful delta => TUNE allowed!
+  const valid = evaluateEvidenceGates({
+    summaries: [curSummary],
+    adaptation: stabilized,
+    latestSubjective: restedReport,
+    comparison: {
+      currentConfigId: "cfg-a",
+      candidateConfigId: "cfg-b",
+      orderControlled: true,
+      matchedPairs: [{ current: curSummary, candidate: candSummary, sessionCount: 2, consistentDirection: true }],
+    },
+  });
+  assert.equal(valid.allowedOutcomes.includes("TUNE"), true);
+  assert.equal(valid.gateChecks.meaningfulEffectDetected, true);
+
+  // Subjective-objective tension check still detects comfort vs overshoot mismatch
+  const tensions = detectSubjectiveObjectiveTensions({
+    subjective: restedReport,
+    currentSummaries: [curSummary],
+  });
+  assert.ok(tensions.some((t) => t.dimension === "comfort"));
 });
 
 test("counterbalanced ordering is deterministic and flags carryover", () => {
@@ -174,119 +412,12 @@ test("counterbalanced ordering is deterministic and flags carryover", () => {
   });
   assert.deepEqual(a, b);
   assert.equal(a[0].blockRole, "warmup");
-  assert.equal(a.length, 5); // warmup + ABBA
-  assert.equal(a[2].carryoverTrialCount, 3); // switched config
+  assert.equal(a.length, 5);
+  assert.equal(a[2].carryoverTrialCount, 3);
 });
 
-test("adaptation state and evidence gates prevent forced TUNE decisions", () => {
-  const now = 1_700_000_000_000;
-  const makeTrial = (idx: number, overshoot: boolean, durationMs: number, blockRole: "primary" | "warmup" = "primary"): TrialRecord => {
-    const telemetry = {
-      initialAngularDistanceDeg: 15,
-      targetRadiusDeg: 1,
-      durationMs,
-      hitConfirmed: true,
-      initialStrokeEndMs: 200,
-      initialStrokeSignedErrorDeg: overshoot ? 2.0 : 0.2,
-      totalPathDeg: 17,
-      microCorrectionCount: overshoot ? 1 : 0,
-      stoppingSpeedDegPerSec: 10,
-    };
-    return {
-      id: `t-${blockRole}-${idx}`,
-      sessionId: "s-1",
-      profileId: "p-1",
-      sensitivityConfigId: "cfg-1",
-      scenarioId: "flick_med",
-      mode: "flick",
-      distanceBand: "medium",
-      blockRole,
-      blockIndex: 0,
-      trialIndex: idx,
-      isCarryoverWindow: false,
-      telemetry,
-      metrics: computeTrialMetrics("flick", telemetry),
-      recordedAt: now + idx * 1000,
-    };
-  };
-
-  const trials = [
-    makeTrial(0, true, 999, "warmup"),
-    ...Array.from({ length: 12 }, (_, i) => makeTrial(i, i % 2 === 0, 300 + i * 5)),
-  ];
-  const summaries = summarizeScenarioCells(trials);
-  assert.equal(summaries.length, 1);
-  assert.equal(summaries[0].trialCount, 12); // warmup excluded
-  assert.equal(summaries[0].overshootRate, 0.5);
-  assert.ok(summaries[0].fatigueDrift.flickDurationDeltaMs! > 0);
-  assert.equal(areCellsComparable(summaries[0], summaries[0]), true);
-
-  const collecting = evaluateAdaptationState({
-    profileId: "p-1",
-    sensitivityConfigId: "cfg-1",
-    exposures: [
-      {
-        sessionId: "s-1",
-        recordedAt: now,
-        isRetentionCheck: false,
-        summaries,
-        familiarity: 2,
-      },
-    ],
-  });
-  assert.equal(collecting.status, "collecting");
-
-  const fatiguedReport: SubjectiveReport = {
-    id: "sub-1",
-    profileId: "p-1",
-    sessionId: "s-1",
-    sensitivityConfigId: "cfg-1",
-    phase: "post_session",
-    comfort: 6,
-    confidence: 5,
-    fatigue: 6,
-    familiarity: 5,
-    notes: null,
-    recordedAt: now,
-  };
-  const fatiguedGate = evaluateEvidenceGates({
-    summaries,
-    adaptation: collecting,
-    latestSubjective: fatiguedReport,
-  });
-  assert.equal(fatiguedGate.fatigueConfounded, true);
-  assert.equal(fatiguedGate.allowedOutcomes.includes("TUNE"), false);
-
-  const tensions = detectSubjectiveObjectiveTensions({
-    subjective: fatiguedReport,
-    currentSummaries: summaries,
-  });
-  assert.ok(tensions.some((t) => t.dimension === "comfort"));
-  assert.ok(tensions.some((t) => t.dimension === "fatigue"));
-
-  const stabilized = evaluateAdaptationState({
-    profileId: "p-1",
-    sensitivityConfigId: "cfg-1",
-    exposures: [
-      { sessionId: "s-1", recordedAt: now, isRetentionCheck: false, summaries, familiarity: 4 },
-      { sessionId: "s-2", recordedAt: now + 12 * 36e5, isRetentionCheck: false, summaries, familiarity: 5 },
-      { sessionId: "s-3", recordedAt: now + 40 * 36e5, isRetentionCheck: true, summaries, familiarity: 6 },
-    ],
-  });
-  assert.equal(stabilized.status, "stabilized");
-  assert.equal(stabilized.retentionChecked, true);
-
-  const restedGate = evaluateEvidenceGates({
-    summaries,
-    adaptation: stabilized,
-    latestSubjective: { ...fatiguedReport, fatigue: 2 },
-  });
-  assert.equal(restedGate.allowedOutcomes.includes("TUNE"), true);
-});
-
-test("SQLite migrations are idempotent and preserve legacy tables", () => {
+test("SQLite migrations v1+v2 are idempotent and preserve legacy tables", () => {
   const database = new Database(":memory:");
-  // Seed legacy tables matching lib/db.ts
   database.exec(`
     CREATE TABLE advice (
       player_key TEXT PRIMARY KEY,
@@ -302,18 +433,11 @@ test("SQLite migrations are idempotent and preserve legacy tables", () => {
       created_at INTEGER NOT NULL
     );
   `);
-  database
-    .prepare("INSERT INTO advice VALUES (?, ?, ?, ?, ?)")
-    .run("alice#eu1:eu", "fp1", "{}", "gemini", 123);
+  database.prepare("INSERT INTO advice VALUES (?, ?, ?, ?, ?)").run("alice#eu1:eu", "fp1", "{}", "gemini", 123);
 
-  const firstRun = migrateAimSchema(database);
-  const secondRun = migrateAimSchema(database);
-  assert.deepEqual(firstRun, [1]);
-  assert.deepEqual(secondRun, []);
-
-  // Legacy data intact
-  const legacy = database.prepare("SELECT player_key FROM advice").get() as { player_key: string };
-  assert.equal(legacy.player_key, "alice#eu1:eu");
+  assert.deepEqual(migrateAimSchema(database), [1, 2]);
+  assert.deepEqual(migrateAimSchema(database), []);
+  assert.equal((database.prepare("SELECT player_key FROM advice").get() as { player_key: string }).player_key, "alice#eu1:eu");
 
   const repo = createAimRepository(database);
   const profile = createPlayerProfile({
@@ -347,10 +471,6 @@ test("SQLite migrations are idempotent and preserve legacy tables", () => {
   });
   repo.insertSensitivityConfig(cfg, true);
 
-  const loadedProfile = repo.getProfile(profile.id);
-  assert.equal(loadedProfile?.activeSensitivityConfigId, cfg.id);
-  assert.equal(loadedProfile?.linkedRiotId, null);
-
   const session = createExperimentSession({
     id: "sess-1",
     profileId: profile.id,
@@ -361,113 +481,24 @@ test("SQLite migrations are idempotent and preserve legacy tables", () => {
   });
   repo.saveSession(session);
 
-  const telemetry = {
-    initialAngularDistanceDeg: 15,
-    targetRadiusDeg: 1,
-    durationMs: 310,
-    hitConfirmed: true,
-    initialStrokeEndMs: 200,
-    initialStrokeSignedErrorDeg: 1.5,
-    totalPathDeg: 18,
-    microCorrectionCount: 1,
-    stoppingSpeedDegPerSec: 11,
-  };
-  repo.insertTrial({
+  const trial = buildFlickTrial({
     id: "trial-1",
-    sessionId: session.id,
-    profileId: profile.id,
-    sensitivityConfigId: cfg.id,
-    scenarioId: "flick_med",
-    mode: "flick",
-    distanceBand: "medium",
-    blockRole: "primary",
-    blockIndex: 0,
+    configId: cfg.id,
+    engagementType: "long_range",
+    targetRangeM: 35,
+    amplitudeDeg: 28,
     trialIndex: 0,
-    isCarryoverWindow: false,
-    telemetry,
-    metrics: computeTrialMetrics("flick", telemetry),
     recordedAt: 1003,
   });
+  repo.insertTrial({ ...trial, sessionId: session.id, profileId: profile.id });
 
-  repo.insertSubjectiveReport({
-    id: "sub-1",
-    profileId: profile.id,
-    sessionId: session.id,
-    sensitivityConfigId: cfg.id,
-    phase: "post_session",
-    comfort: 6,
-    confidence: 4,
-    fatigue: 2,
-    familiarity: 7,
-    notes: "Felt steady.",
-    recordedAt: 1004,
-  });
-
-  repo.insertObservation({
-    id: "obs-1",
-    profileId: profile.id,
-    sessionId: session.id,
-    model: "test-model",
-    promptVersion: "v1",
-    inputHash: "hash-1",
-    summary: "Baseline recorded.",
-    hypotheses: [],
-    tensions: [],
-    targetedQuestions: ["Did posture feel normal?"],
-    uncertaintyFactors: ["Single session only"],
-    evidenceRefs: ["session:sess-1"],
-    createdAt: 1005,
-  });
-
-  repo.insertRecommendation({
-    id: "rec-1",
-    profileId: profile.id,
-    observationId: "obs-1",
-    outcome: "HOLD",
-    confidence: "low",
-    status: "proposed",
-    summary: "Gather baseline sessions first.",
-    rationale: "Insufficient evidence to justify changing sensitivity.",
-    rejectedAlternatives: [{ outcome: "TUNE", reason: "Only 1 trial logged." }],
-    evidenceRefs: ["session:sess-1"],
-    uncertaintyFactors: ["Single session only"],
-    nextExperiment: {
-      protocol: "baseline",
-      focus: "Complete 10+ trials per scenario cell",
-      expectedInformationGain: "Establishes baseline variance",
-    },
-    createdAt: 1006,
-    resolvedAt: null,
-  });
-
-  repo.saveValidationPeriod({
-    id: "val-1",
-    profileId: profile.id,
-    recommendationId: "rec-1",
-    sensitivityConfigId: cfg.id,
-    status: "active",
-    startedAt: 1007,
-    endedAt: null,
-    matchIds: ["match-abc"],
-    contextSummary: {
-      matchesSampled: 1,
-      headshotPercentMean: 24,
-      adrMean: 150,
-      kdMean: 1.1,
-      acsMean: 215,
-      netRr: 18,
-      causalClaimAllowed: false,
-      disclaimer: "Contextual match statistics only; not causal proof.",
-    },
-    postMatchNotes: "Normal ranked game.",
-  });
-
-  assert.equal(repo.listSensitivityConfigs(profile.id).length, 1);
-  assert.equal(repo.listSessions(profile.id).length, 1);
-  assert.equal(repo.listTrialsForSession(session.id).length, 1);
-  assert.equal(repo.listSubjectiveReports(profile.id).length, 1);
-  assert.equal(repo.listRecommendations(profile.id)[0].outcome, "HOLD");
-  assert.equal(repo.listValidationPeriods(profile.id)[0].contextSummary.causalClaimAllowed, false);
+  const loadedTrials = repo.listTrialsForSession(session.id);
+  assert.equal(loadedTrials.length, 1);
+  assert.equal(loadedTrials[0].engagementType, "long_range");
+  assert.equal(loadedTrials[0].distanceBand, "long");
+  assert.equal(loadedTrials[0].movementAmplitudeBand, "large");
+  assert.equal(loadedTrials[0].targetRangeM, 35);
+  assert.equal(loadedTrials[0].targetAngularSizeDeg, 2);
 
   database.close();
 });

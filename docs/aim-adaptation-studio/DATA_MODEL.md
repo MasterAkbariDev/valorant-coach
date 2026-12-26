@@ -72,7 +72,7 @@ Immutable history of sensitivity configurations per profile.
 | `started_at` | `INTEGER NOT NULL` | Epoch ms |
 | `completed_at` | `INTEGER NULL` | Epoch ms |
 
-### `aim_trials`
+### `aim_trials` *(extended in Migration v2: `002_scenario_geometry_separation`)*
 Objective behavioral telemetry and deterministic metrics — **zero subjective fields**.
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -82,13 +82,17 @@ Objective behavioral telemetry and deterministic metrics — **zero subjective f
 | `sensitivity_config_id` | `TEXT NOT NULL FK` | Exact config active during trial |
 | `scenario_id` | `TEXT NOT NULL` | e.g., `flick_medium_v1` |
 | `mode` | `TEXT NOT NULL` | `flick \| tracking \| switching \| micro_adjust` |
-| `distance_band` | `TEXT NOT NULL` | `close \| medium \| long` |
+| `engagement_type` | `TEXT NOT NULL` | v2: `close_range \| medium_range \| long_range \| tactical_peek \| unspecified` |
+| `distance_band` | `TEXT NOT NULL` | Target range band (`close \| medium \| long` from meters, never amplitude) |
+| `movement_amplitude_band` | `TEXT NOT NULL` | v2: `small \| medium \| large` (angular displacement band) |
+| `target_range_m` | `REAL NULL` | v2: simulated/physical target range in meters |
+| `target_angular_size_deg` | `REAL NULL` | v2: apparent target angular diameter in degrees |
 | `block_role` | `TEXT NOT NULL` | `warmup \| primary \| retention \| validation` |
 | `block_index` | `INTEGER NOT NULL` | Order control |
 | `trial_index` | `INTEGER NOT NULL` | Index within block |
 | `is_carryover_window` | `INTEGER NOT NULL` | `0` or `1` (first trials post-switch) |
 | `telemetry_json` | `TEXT NOT NULL` | Compact objective raw samples / summary inputs |
-| `metrics_json` | `TEXT NOT NULL` | Deterministic multi-dimensional metrics |
+| `metrics_json` | `TEXT NOT NULL` | Deterministic multi-dimensional metrics + tracking sampling integrity |
 | `recorded_at` | `INTEGER NOT NULL` | Epoch ms |
 
 ### `aim_subjective_reports`

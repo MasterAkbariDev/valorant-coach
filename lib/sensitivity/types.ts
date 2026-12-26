@@ -16,7 +16,19 @@ export type RiotRegionCode = "eu" | "na" | "ap" | "kr" | "latam" | "br";
 
 export type AimMode = "flick" | "tracking" | "switching" | "micro_adjust";
 
+/** Target range band derived strictly from physical/simulated world distance (meters), never mouse amplitude. */
 export type DistanceBand = "close" | "medium" | "long";
+
+/** Required angular movement displacement band (separate from target range). */
+export type MovementAmplitudeBand = "small" | "medium" | "large";
+
+/** Explicit engagement context declared by the scenario (never inferred from movement amplitude alone). */
+export type EngagementType =
+  | "close_range"
+  | "medium_range"
+  | "long_range"
+  | "tactical_peek"
+  | "unspecified";
 
 export type BlockRole = "warmup" | "primary" | "retention" | "validation";
 
@@ -159,7 +171,17 @@ export interface AngularSample {
 
 /** Objective trial telemetry — contains zero subjective fields. */
 export interface TrialTelemetry {
+  /**
+   * Required angular movement amplitude from start crosshair to target center (deg).
+   * Kept alongside `movementAmplitudeDeg` for backwards compatibility.
+   */
   initialAngularDistanceDeg: number;
+  /** Explicit alias for angular movement amplitude (deg). Takes precedence over `initialAngularDistanceDeg` if provided. */
+  movementAmplitudeDeg?: number;
+  /** Simulated world distance to target in meters (separate from angular size and movement amplitude). */
+  targetRangeM?: number | null;
+  /** Apparent angular diameter of the target (deg). Defaults to `targetRadiusDeg * 2` when omitted. */
+  targetAngularSizeDeg?: number;
   targetRadiusDeg: number;
   durationMs: number;
   hitConfirmed: boolean;
@@ -173,8 +195,21 @@ export interface TrialTelemetry {
   microCorrectionCount: number | null;
   /** Terminal angular speed (deg/s) inside the target stop window. */
   stoppingSpeedDegPerSec: number | null;
-  /** Optional raw sample series for deterministic trajectory calculation. */
+  /** Optional raw sample series for deterministic trajectory / time-weighted tracking calculation. */
   samples?: AngularSample[];
+}
+
+/** Sampling quality metadata for time-weighted tracking telemetry. */
+export interface TrackingSamplingStats {
+  sampleCount: number;
+  totalDurationMs: number;
+  meanIntervalMs: number | null;
+  maxIntervalMs: number | null;
+  /** Ratio of maxIntervalMs to meanIntervalMs (1.0 = perfectly fixed interval). */
+  jitterRatio: number | null;
+  /** True when timestamps are strictly monotonic and contain no gap exceeding the experimental limit. */
+  intervalValid: boolean;
+  hasLargeGap: boolean;
 }
 
 /**
@@ -195,17 +230,36 @@ export interface TrialMetrics {
   stoppingPrecisionDegPerSec: number | null;
   flickDurationMs: number | null;
   hitConfirmed: boolean;
-  /** Fraction of tracking samples on target (0..1). */
+  /** Time-weighted fraction of tracking duration on target (0..1). */
   trackingTimeOnTarget: number | null;
-  /** Mean angular tracking lag/error in degrees. */
+  /** Time-weighted mean angular tracking error in degrees. */
   trackingMeanErrorDeg: number | null;
+  /** Sampling integrity stats for tracking trials. */
+  trackingSampling: TrackingSamplingStats | null;
 }
 
-/** Aggregate multi-dimensional summary for one matched (scenario, distance, mode) cell. */
+/**
+ * Descriptive early-to-late shift inside a matched scenario cell.
+ * Does NOT imply fatigue without independent corroborating evidence.
+ */
+export interface PerformanceDrift {
+  flickDurationDeltaMs: number | null;
+  overshootRateDelta: number | null;
+  trackingTimeOnTargetDelta: number | null;
+  interpretationStatus: "descriptive_only" | "fatigue_corroborated";
+}
+
+/** Aggregate multi-dimensional summary for one matched scenario cell. */
 export interface ScenarioCellSummary {
   scenarioId: string;
   mode: AimMode;
+  engagementType: EngagementType;
+  /** Target range band (from world distance in meters, NOT mouse movement amplitude). */
   distanceBand: DistanceBand;
+  /** Angular movement amplitude band (separate from target range). */
+  movementAmplitudeBand: MovementAmplitudeBand;
+  targetRangeM: number | null;
+  targetAngularSizeDeg: number | null;
   sensitivityConfigId: string;
   trialCount: number;
   hitRate: number;
@@ -222,12 +276,10 @@ export interface ScenarioCellSummary {
   flickDurationCv: number | null;
   meanTrackingTimeOnTarget: number | null;
   meanTrackingErrorDeg: number | null;
-  /** Difference between late third and early third of the cell trials. */
-  fatigueDrift: {
-    flickDurationDeltaMs: number | null;
-    overshootRateDelta: number | null;
-    trackingTimeOnTargetDelta: number | null;
-  };
+  /** True if any tracking trial in this cell failed interval validation or exceeded the gap threshold. */
+  trackingQualityWarning: boolean;
+  /** Descriptive early-to-late performance shift (not labeled fatigue without independent evidence). */
+  performanceDrift: PerformanceDrift;
 }
 
 /** Recorded objective trial entity. */
@@ -238,7 +290,13 @@ export interface TrialRecord {
   sensitivityConfigId: string;
   scenarioId: string;
   mode: AimMode;
+  engagementType: EngagementType;
+  /** Target range band (explicitly declared from physical/simulated range, never inferred from amplitude). */
   distanceBand: DistanceBand;
+  /** Angular movement amplitude band (separate from target range). */
+  movementAmplitudeBand: MovementAmplitudeBand;
+  targetRangeM: number | null;
+  targetAngularSizeDeg: number | null;
   blockRole: BlockRole;
   blockIndex: number;
   trialIndex: number;
@@ -269,6 +327,27 @@ export interface SubjectiveReport {
   recordedAt: number;
 }
 
+export interface AdaptationCellDelta {
+  cellKey: string;
+  scenarioId: string;
+  mode: AimMode;
+  engagementType: EngagementType;
+  distanceBand: DistanceBand;
+  movementAmplitudeBand: MovementAmplitudeBand;
+  hitRateDelta: number;
+  overshootRateDelta: number | null;
+  undershootRateDelta: number | null;
+  flickDurationDeltaMs: number | null;
+  trackingTimeOnTargetDelta: number | null;
+}
+
+export interface AdaptationCellCoverage {
+  matchedKeys: string[];
+  missingInLatestKeys: string[];
+  missingInEarliestKeys: string[];
+  isUnequal: boolean;
+}
+
 /** Adaptation snapshot for one sensitivity config across dated exposures. */
 export interface AdaptationState {
   profileId: string;
@@ -281,7 +360,11 @@ export interface AdaptationState {
   latestFamiliarity: SubjectiveScale | null;
   retentionChecked: boolean;
   retentionGapHours: number | null;
-  /** Per-dimension deltas from earliest matched exposure to latest exposure. */
+  /** Cell coverage between earliest and latest exposure so unequal/missing sets are explicit. */
+  cellCoverage: AdaptationCellCoverage;
+  /** Paired deltas strictly per matched equivalent cell (preserves trade-offs). */
+  perCellDeltas: AdaptationCellDelta[];
+  /** Averages strictly over matched cells only (null when no matched cells exist). */
   dimensionDeltas: {
     hitRateDelta: number | null;
     overshootRateDelta: number | null;

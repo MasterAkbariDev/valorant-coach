@@ -176,6 +176,28 @@ const AIM_MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: 2,
+    name: "002_scenario_geometry_separation",
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE aim_trials ADD COLUMN engagement_type TEXT NOT NULL DEFAULT 'unspecified';
+        ALTER TABLE aim_trials ADD COLUMN movement_amplitude_band TEXT NOT NULL DEFAULT 'medium';
+        ALTER TABLE aim_trials ADD COLUMN target_range_m REAL;
+        ALTER TABLE aim_trials ADD COLUMN target_angular_size_deg REAL;
+
+        CREATE INDEX IF NOT EXISTS idx_aim_trials_geometry_cell
+          ON aim_trials (
+            profile_id,
+            sensitivity_config_id,
+            scenario_id,
+            engagement_type,
+            distance_band,
+            movement_amplitude_band
+          );
+      `);
+    },
+  },
 ];
 
 /**
@@ -414,9 +436,10 @@ export function createAimRepository(database: Database.Database) {
       .prepare(
         `INSERT INTO aim_trials (
            id, session_id, profile_id, sensitivity_config_id, scenario_id,
-           mode, distance_band, block_role, block_index, trial_index,
-           is_carryover_window, telemetry_json, metrics_json, recorded_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           mode, engagement_type, distance_band, movement_amplitude_band,
+           target_range_m, target_angular_size_deg, block_role, block_index,
+           trial_index, is_carryover_window, telemetry_json, metrics_json, recorded_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         trial.id,
@@ -425,7 +448,11 @@ export function createAimRepository(database: Database.Database) {
         trial.sensitivityConfigId,
         trial.scenarioId,
         trial.mode,
+        trial.engagementType,
         trial.distanceBand,
+        trial.movementAmplitudeBand,
+        trial.targetRangeM,
+        trial.targetAngularSizeDeg,
         trial.blockRole,
         trial.blockIndex,
         trial.trialIndex,
@@ -447,7 +474,11 @@ export function createAimRepository(database: Database.Database) {
           sensitivity_config_id: string;
           scenario_id: string;
           mode: string;
+          engagement_type: string;
           distance_band: string;
+          movement_amplitude_band: string;
+          target_range_m: number | null;
+          target_angular_size_deg: number | null;
           block_role: string;
           block_index: number;
           trial_index: number;
@@ -465,7 +496,11 @@ export function createAimRepository(database: Database.Database) {
       sensitivityConfigId: row.sensitivity_config_id,
       scenarioId: row.scenario_id,
       mode: row.mode as TrialRecord["mode"],
+      engagementType: row.engagement_type as TrialRecord["engagementType"],
       distanceBand: row.distance_band as TrialRecord["distanceBand"],
+      movementAmplitudeBand: row.movement_amplitude_band as TrialRecord["movementAmplitudeBand"],
+      targetRangeM: row.target_range_m,
+      targetAngularSizeDeg: row.target_angular_size_deg,
       blockRole: row.block_role as TrialRecord["blockRole"],
       blockIndex: row.block_index,
       trialIndex: row.trial_index,

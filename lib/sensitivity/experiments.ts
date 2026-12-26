@@ -134,11 +134,16 @@ export function createExperimentSession(args: {
   };
 }
 
-/** Guard: two scenario summaries are comparable only if scenario, mode, and distance band match. */
+/**
+ * Guard: two scenario summaries are comparable only if scenario, mode,
+ * engagement type, target range band, and movement amplitude band all match.
+ */
 export function areCellsComparable(a: ScenarioCellSummary, b: ScenarioCellSummary): boolean {
   return (
     a.scenarioId === b.scenarioId &&
     a.mode === b.mode &&
-    a.distanceBand === b.distanceBand
+    a.engagementType === b.engagementType &&
+    a.distanceBand === b.distanceBand &&
+    a.movementAmplitudeBand === b.movementAmplitudeBand
   );
 }

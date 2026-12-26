@@ -2,14 +2,16 @@
 
 Estimated progression across focused sessions.
 
-## Phase 1 — Foundation *(Complete in this run)*
+## Phase 1 — Foundation *(Complete & Hardened)*
 - [x] Dedicated branch `feat/aim-adaptation-studio-foundation`.
 - [x] Complete architecture, scientific, product, data, AI, and continuation docs.
 - [x] Core TypeScript domain models in `lib/sensitivity/` with strict separation of subjective and objective data.
-- [x] Zero-dependency validation helpers.
-- [x] Deterministic foundational math: VALORANT sensitivity/yaw, mousepad sweep ratio, trial overshoot/undershoot/smoothness/tracking/fatigue calculations, seeded counterbalanced ordering, adaptation state helpers, evidence gates.
-- [x] Versioned, idempotent SQLite migrations & repository (`aim_*` tables) leaving `advice` and `match_reviews` untouched.
-- [x] Foundational `node:test` unit tests covering math, validation, conflict detection, and in-memory SQLite persistence.
+- [x] Separated target range (meters), target angular size (deg), movement amplitude (deg), and explicit engagement type.
+- [x] Zero-dependency validation helpers (including monotonic tracking timestamp checks).
+- [x] Deterministic foundational math: VALORANT sensitivity/yaw, mousepad sweep ratio, trial overshoot/undershoot/smoothness, **dt-weighted** tracking + sampling integrity checks, descriptive `performanceDrift`, seeded counterbalanced ordering, matched-cell adaptation deltas, strengthened `TUNE` evidence gates.
+- [x] Versioned, idempotent SQLite migrations (`v1` + `v2`) & repository (`aim_*` tables) leaving `advice` and `match_reviews` untouched.
+- [x] Dedicated `npm test` runner (`scripts/run-tests.mjs`) wired into GitHub Actions (`.github/workflows/ci.yml`).
+- [x] Foundational `node:test` unit tests covering math, validation, geometry separation, time-weighted tracking, matched-cell adaptation, strengthened evidence gates, conflict detection, and in-memory SQLite v1+v2 migrations.
 
 ## Phase 2 — Studio API & Profile Management
 - [ ] Add `app/api/studio/profile/route.ts` (GET/POST/PATCH) with opaque `profileId` + owner token cookie/header handling (never keyed solely by Riot ID).

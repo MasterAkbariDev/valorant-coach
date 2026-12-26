@@ -193,6 +193,21 @@ export function validateTrialTelemetry(input: unknown): ValidationResult<TrialTe
   if (typeof obj.initialAngularDistanceDeg !== "number" || !Number.isFinite(obj.initialAngularDistanceDeg) || obj.initialAngularDistanceDeg < 0) {
     errors.push("initialAngularDistanceDeg must be a finite number >= 0");
   }
+  if (obj.movementAmplitudeDeg !== undefined) {
+    if (typeof obj.movementAmplitudeDeg !== "number" || !Number.isFinite(obj.movementAmplitudeDeg) || obj.movementAmplitudeDeg < 0) {
+      errors.push("movementAmplitudeDeg must be a finite number >= 0");
+    }
+  }
+  if (obj.targetRangeM !== undefined && obj.targetRangeM !== null) {
+    if (!isFinitePositive(obj.targetRangeM)) {
+      errors.push("targetRangeM must be a finite positive number or null");
+    }
+  }
+  if (obj.targetAngularSizeDeg !== undefined) {
+    if (!isFinitePositive(obj.targetAngularSizeDeg)) {
+      errors.push("targetAngularSizeDeg must be a finite positive number");
+    }
+  }
   if (!isFinitePositive(obj.targetRadiusDeg)) {
     errors.push("targetRadiusDeg must be a finite positive number");
   }
@@ -206,12 +221,33 @@ export function validateTrialTelemetry(input: unknown): ValidationResult<TrialTe
     if (!Array.isArray(obj.samples)) {
       errors.push("samples must be an array when provided");
     } else {
+      let prevT = -Infinity;
       for (let i = 0; i < obj.samples.length; i += 1) {
         const s = obj.samples[i] as Record<string, unknown> | null;
-        if (!s || typeof s.tMs !== "number" || typeof s.yawDeg !== "number" || typeof s.pitchDeg !== "number") {
-          errors.push(`samples[${i}] must include numeric tMs, yawDeg, and pitchDeg`);
+        if (
+          !s ||
+          typeof s.tMs !== "number" ||
+          !Number.isFinite(s.tMs) ||
+          s.tMs < 0 ||
+          typeof s.yawDeg !== "number" ||
+          !Number.isFinite(s.yawDeg) ||
+          typeof s.pitchDeg !== "number" ||
+          !Number.isFinite(s.pitchDeg) ||
+          typeof s.targetYawDeg !== "number" ||
+          !Number.isFinite(s.targetYawDeg) ||
+          typeof s.targetPitchDeg !== "number" ||
+          !Number.isFinite(s.targetPitchDeg)
+        ) {
+          errors.push(
+            `samples[${i}] must include finite non-negative tMs and finite yawDeg, pitchDeg, targetYawDeg, targetPitchDeg`,
+          );
           break;
         }
+        if (s.tMs < prevT) {
+          errors.push(`samples[${i}].tMs must be monotonically non-decreasing`);
+          break;
+        }
+        prevT = s.tMs;
       }
     }
   }

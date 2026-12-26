@@ -1,4 +1,7 @@
+import { scenarioCellKey } from "./metrics";
 import type {
+  AdaptationCellCoverage,
+  AdaptationCellDelta,
   AdaptationState,
   AdaptationStatus,
   ScenarioCellSummary,
@@ -29,17 +32,28 @@ function diff(a: number | null, b: number | null): number | null {
   return b - a;
 }
 
-function avgMetric(summaries: ScenarioCellSummary[], pick: (s: ScenarioCellSummary) => number | null): number | null {
-  const vals = summaries.map(pick).filter((v): v is number => v !== null && Number.isFinite(v));
-  if (!vals.length) return null;
-  return vals.reduce((acc, v) => acc + v, 0) / vals.length;
+function meanNullable(values: Array<number | null>): number | null {
+  const valid = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  if (!valid.length) return null;
+  return valid.reduce((acc, v) => acc + v, 0) / valid.length;
+}
+
+function indexByCellKey(summaries: ScenarioCellSummary[]): Map<string, ScenarioCellSummary> {
+  const map = new Map<string, ScenarioCellSummary>();
+  for (const s of summaries) {
+    map.set(scenarioCellKey(s), s);
+  }
+  return map;
 }
 
 /**
  * Computes adaptation state from chronologically ordered exposure snapshots
  * for a single sensitivity configuration.
  *
- * Principle: Never reject a poor first exposure or accept a strong first exposure.
+ * Principles:
+ * - Never reject a poor first exposure or accept a strong first exposure.
+ * - Only compare equivalent, matched scenario cells across exposures.
+ * - Surface missing or unequal scenario cells explicitly.
  */
 export function evaluateAdaptationState(args: {
   profileId: string;
@@ -49,6 +63,19 @@ export function evaluateAdaptationState(args: {
 }): AdaptationState {
   const ordered = [...args.exposures].sort((a, b) => a.recordedAt - b.recordedAt);
   const notes: string[] = [];
+  const emptyCoverage: AdaptationCellCoverage = {
+    matchedKeys: [],
+    missingInLatestKeys: [],
+    missingInEarliestKeys: [],
+    isUnequal: false,
+  };
+  const emptyDeltas = {
+    hitRateDelta: null,
+    overshootRateDelta: null,
+    undershootRateDelta: null,
+    flickDurationDeltaMs: null,
+    trackingTimeOnTargetDelta: null,
+  };
 
   if (!ordered.length) {
     return {
@@ -62,13 +89,9 @@ export function evaluateAdaptationState(args: {
       latestFamiliarity: null,
       retentionChecked: false,
       retentionGapHours: null,
-      dimensionDeltas: {
-        hitRateDelta: null,
-        overshootRateDelta: null,
-        undershootRateDelta: null,
-        flickDurationDeltaMs: null,
-        trackingTimeOnTargetDelta: null,
-      },
+      cellCoverage: emptyCoverage,
+      perCellDeltas: [],
+      dimensionDeltas: emptyDeltas,
       notes: ["No matched exposures recorded yet for this sensitivity configuration."],
     };
   }
@@ -81,6 +104,67 @@ export function evaluateAdaptationState(args: {
     .filter((r) => r.sensitivityConfigId === args.sensitivityConfigId && r.familiarity !== null)
     .sort((a, b) => b.recordedAt - a.recordedAt)[0];
   const latestFamiliarity = latest.familiarity ?? latestReport?.familiarity ?? null;
+
+  const firstMap = indexByCellKey(first.summaries);
+  const latestMap = indexByCellKey(latest.summaries);
+  const matchedKeys: string[] = [];
+  const missingInLatestKeys: string[] = [];
+  const missingInEarliestKeys: string[] = [];
+  const perCellDeltas: AdaptationCellDelta[] = [];
+
+  for (const key of firstMap.keys()) {
+    if (latestMap.has(key)) matchedKeys.push(key);
+    else missingInLatestKeys.push(key);
+  }
+  for (const key of latestMap.keys()) {
+    if (!firstMap.has(key)) missingInEarliestKeys.push(key);
+  }
+
+  const isUnequal = missingInLatestKeys.length > 0 || missingInEarliestKeys.length > 0;
+  const cellCoverage: AdaptationCellCoverage = {
+    matchedKeys,
+    missingInLatestKeys,
+    missingInEarliestKeys,
+    isUnequal,
+  };
+
+  if (ordered.length >= 2) {
+    for (const key of matchedKeys) {
+      const f = firstMap.get(key)!;
+      const l = latestMap.get(key)!;
+      perCellDeltas.push({
+        cellKey: key,
+        scenarioId: f.scenarioId,
+        mode: f.mode,
+        engagementType: f.engagementType,
+        distanceBand: f.distanceBand,
+        movementAmplitudeBand: f.movementAmplitudeBand,
+        hitRateDelta: l.hitRate - f.hitRate,
+        overshootRateDelta: diff(f.overshootRate, l.overshootRate),
+        undershootRateDelta: diff(f.undershootRate, l.undershootRate),
+        flickDurationDeltaMs: diff(f.medianFlickDurationMs, l.medianFlickDurationMs),
+        trackingTimeOnTargetDelta: diff(f.meanTrackingTimeOnTarget, l.meanTrackingTimeOnTarget),
+      });
+    }
+    if (isUnequal) {
+      notes.push(
+        `Exposure cell sets are unequal (${matchedKeys.length} matched, ${missingInLatestKeys.length} missing in latest, ${missingInEarliestKeys.length} missing in earliest). Deltas use matched cells only.`,
+      );
+    }
+  }
+
+  const dimensionDeltas =
+    perCellDeltas.length > 0
+      ? {
+          hitRateDelta: meanNullable(perCellDeltas.map((d) => d.hitRateDelta)),
+          overshootRateDelta: meanNullable(perCellDeltas.map((d) => d.overshootRateDelta)),
+          undershootRateDelta: meanNullable(perCellDeltas.map((d) => d.undershootRateDelta)),
+          flickDurationDeltaMs: meanNullable(perCellDeltas.map((d) => d.flickDurationDeltaMs)),
+          trackingTimeOnTargetDelta: meanNullable(
+            perCellDeltas.map((d) => d.trackingTimeOnTargetDelta),
+          ),
+        }
+      : emptyDeltas;
 
   const retentionExposures = ordered.filter((e) => e.isRetentionCheck);
   let retentionChecked = false;
@@ -95,33 +179,13 @@ export function evaluateAdaptationState(args: {
     }
   }
 
-  const dimensionDeltas = {
-    hitRateDelta: diff(
-      avgMetric(first.summaries, (s) => s.hitRate),
-      avgMetric(latest.summaries, (s) => s.hitRate),
-    ),
-    overshootRateDelta: diff(
-      avgMetric(first.summaries, (s) => s.overshootRate),
-      avgMetric(latest.summaries, (s) => s.overshootRate),
-    ),
-    undershootRateDelta: diff(
-      avgMetric(first.summaries, (s) => s.undershootRate),
-      avgMetric(latest.summaries, (s) => s.undershootRate),
-    ),
-    flickDurationDeltaMs: diff(
-      avgMetric(first.summaries, (s) => s.medianFlickDurationMs),
-      avgMetric(latest.summaries, (s) => s.medianFlickDurationMs),
-    ),
-    trackingTimeOnTargetDelta: diff(
-      avgMetric(first.summaries, (s) => s.meanTrackingTimeOnTarget),
-      avgMetric(latest.summaries, (s) => s.meanTrackingTimeOnTarget),
-    ),
-  };
-
   let status: AdaptationStatus;
   if (ordered.length < 2) {
     status = "collecting";
     notes.push("Only 1 exposure recorded; immediate performance must not be treated as final.");
+  } else if (matchedKeys.length === 0) {
+    status = "inconclusive";
+    notes.push("No equivalent matched scenario cells exist across earliest and latest exposures.");
   } else if (
     latestFamiliarity !== null &&
     latestFamiliarity <= EXPERIMENTAL_ADAPTATION_THRESHOLDS.maxNoveltyFamiliarity
@@ -138,7 +202,7 @@ export function evaluateAdaptationState(args: {
   } else if (retentionChecked) {
     status = "stabilized";
     notes.push(
-      `Completed ${ordered.length} exposures including a retention check after ${retentionGapHours}h.`,
+      `Completed ${ordered.length} exposures with ${matchedKeys.length} matched cell(s) and retention verified after ${retentionGapHours}h.`,
     );
   } else {
     status = "inconclusive";
@@ -158,6 +222,8 @@ export function evaluateAdaptationState(args: {
     latestFamiliarity,
     retentionChecked,
     retentionGapHours,
+    cellCoverage,
+    perCellDeltas,
     dimensionDeltas,
     notes,
   };

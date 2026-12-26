@@ -26,14 +26,15 @@ Determine whether an observed performance difference is driven by:
 - `randomizationSeed`, `blockIndex`, and `trialIndexInBlock` are persisted on every session/trial.
 - First trials after a sensitivity switch are flagged as transition/carryover-exposed (`isCarryoverWindow`) so immediate shock can be analyzed separately from steady-state block performance.
 
-### 3.2 Warmup & Fatigue
+### 3.2 Warmup & Performance Drift
 - Warmup blocks (`blockRole: "warmup"`) are excluded from primary comparison statistics while still preserved in SQLite.
-- Within each session, early vs late block segments compute **fatigue drift** (e.g., change in flick time, overshoot rate, tracking time-on-target).
-- Sessions with high self-reported fatigue (`>= 5/7`, experimental) or significant late-block degradation are flagged as `fatigueConfounded` so recommendations downgrade confidence or return `HOLD`.
+- Within each session, early vs late block segments compute descriptive **`performanceDrift`** (tagged `descriptive_only` by default). It is upgraded to `fatigue_corroborated` **only** when independent fatigue evidence is present (e.g., self-reported fatigue `>= 5/7`).
+- Sessions with high self-reported fatigue (`>= 5/7`, experimental) are flagged as `fatigueConfounded` so recommendations downgrade confidence or block `TUNE`.
 
 ### 3.3 Matched & Repeatable Scenarios
-- Comparisons are only valid within identical `(scenarioId, distanceBand, mode)` cells.
-- Comparing a player's long-range flicks on Config A against close-range tracking on Config B is rejected by the comparison guard.
+- Comparisons are only valid within identical `(scenarioId, mode, engagementType, distanceBand, movementAmplitudeBand)` cells.
+- Adaptation deltas compare **only the intersection of equivalent matched cells** across exposures; missing or unequal cells are explicitly reported via `cellCoverage` and disjoint cell sets yield `inconclusive` with `null` deltas.
+- `TUNE` requires a matched, order-controlled candidate comparison with `>= minTrialsPerCell` on both configs, `>= minSessionsForTune` replicated sessions, acceptable uncertainty (consistent direction + bounded flick-duration CV), clean tracking sampling intervals, and a meaningful effect size exceeding experimental thresholds.
 
 ## 4. Minimum Evidence Gates (Experimental Defaults)
 

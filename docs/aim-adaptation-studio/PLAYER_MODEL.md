@@ -67,11 +67,14 @@ Why separate them?
 
 ## 5. Multi-Dimensional Skill Profile
 
-Performance is aggregated per `(scenarioCategory, distanceBand)` cell so trade-offs remain visible:
+Performance is aggregated per canonical cell `(scenarioId, mode, engagementType, distanceBand, movementAmplitudeBand)` so geometry and trade-offs remain distinct:
 
-- **Distance bands:** `close` (≥ 25°), `medium` (8°–25°), `long` (< 8°). *(Experimental thresholds; documented in code constants.)*
+- **Target range (`distanceBand`, meters):** `close` (≤ 10m), `medium` (≤ 25m), `long` (> 25m) — never inferred from mouse movement amplitude. *(Experimental thresholds.)*
+- **Angular movement amplitude (`movementAmplitudeBand`, degrees):** `small` (< 8°), `medium` (8°–25°), `large` (≥ 25°). *(Experimental thresholds.)*
+- **Target angular size (`targetAngularSizeDeg`):** stored separately from world distance and movement amplitude.
+- **Engagement type (`engagementType`):** explicitly declared by the scenario (`close_range`, `medium_range`, `long_range`, `tactical_peek`, `unspecified`).
 - **Mode split:** `flick` vs `tracking` vs `switching` vs `micro_adjust`.
-- **Dimensions preserved:** overshoot/undershoot rates & magnitudes, initial error, micro-correction count/efficiency, smoothness/path efficiency, stopping precision, flick duration, tracking time-on-target & lag, dispersion (IQR / CV), exposure trend, fatigue drift.
+- **Dimensions preserved:** overshoot/undershoot rates & magnitudes, initial error, micro-correction count/efficiency, smoothness/path efficiency, stopping precision, flick duration, **dt-weighted** tracking time-on-target & mean error (plus sampling-interval integrity flags), dispersion (IQR / CV), exposure trend (matched cells only), and descriptive early-to-late `performanceDrift` (`descriptive_only` unless independent fatigue evidence corroborates it).
 
 ## 6. Long-Term Learning & Retention Profile
 
