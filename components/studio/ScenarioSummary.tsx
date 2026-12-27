@@ -1,5 +1,6 @@
 "use client";
 
+import { describeSpeedAccuracyProfile } from "@/lib/sensitivity/subjective-estimator";
 import type { ScenarioCellSummary } from "@/lib/sensitivity/types";
 
 function pct(value: number | null): string {
@@ -26,7 +27,7 @@ export default function ScenarioSummary({
         <h3 className="display text-xl font-semibold">Scenario cell breakdown</h3>
         <p className="text-sm text-[var(--muted)]">
           No objective trials have been recorded yet for this sensitivity configuration.
-          Open the <strong className="text-[var(--text)]">Aim Lab (3D)</strong> tab to run a calibrated flick, micro-adjust, or tracking block.
+          Open the <strong className="text-[var(--text)]">3D Aim Lab</strong> tab to run a calibrated flick, micro-adjust, or tracking block.
         </p>
       </section>
     );
@@ -66,11 +67,22 @@ export default function ScenarioSummary({
                   <th className="py-2 pr-3">Undershoot</th>
                   <th className="py-2 pr-3">Flick ms</th>
                   <th className="py-2 pr-3">Path eff.</th>
+                  <th className="py-2 pr-3">Style / profile</th>
                   <th className="py-2">Perf. drift</th>
                 </tr>
               </thead>
               <tbody>
-                {flickCells.map((cell) => (
+                {flickCells.map((cell) => {
+                  const profileTag = describeSpeedAccuracyProfile(cell);
+                  const toneClass =
+                    profileTag.tone === "good"
+                      ? "bg-[var(--good)]/15 text-[var(--good)]"
+                      : profileTag.tone === "warn"
+                        ? "bg-[var(--warn)]/15 text-[var(--warn)]"
+                        : profileTag.tone === "accent"
+                          ? "bg-[var(--accent)]/15 text-[var(--accent)]"
+                          : "bg-white/10 text-[var(--muted)]";
+                  return (
                   <tr
                     key={`${cell.scenarioId}-${cell.engagementType}-${cell.distanceBand}-${cell.movementAmplitudeBand}`}
                     className="border-b border-[var(--line)]/60"
@@ -88,6 +100,14 @@ export default function ScenarioSummary({
                     <td className="py-2.5 pr-3 tabular-nums">{pct(cell.undershootRate)}</td>
                     <td className="py-2.5 pr-3 tabular-nums">{num(cell.medianFlickDurationMs, " ms")}</td>
                     <td className="py-2.5 pr-3 tabular-nums">{pct(cell.medianPathEfficiency)}</td>
+                    <td className="py-2.5 pr-3">
+                      <span
+                        title={profileTag.detail}
+                        className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${toneClass}`}
+                      >
+                        {profileTag.label}
+                      </span>
+                    </td>
                     <td className="py-2.5 text-xs">
                       <span className="text-[var(--text)] tabular-nums">
                         {cell.performanceDrift.flickDurationDeltaMs !== null
@@ -101,7 +121,8 @@ export default function ScenarioSummary({
                       </span>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

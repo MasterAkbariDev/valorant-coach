@@ -1,28 +1,59 @@
-import type { CSSProperties } from "react";
-import { lookupAgent, lookupMap, lookupRank, type AbilityIcon, type ValorantContent } from "@/lib/valorant/content";
+"use client";
+
+import Image from "next/image";
+import { useState, type CSSProperties } from "react";
+import {
+  lookupAgent,
+  lookupMap,
+  lookupRank,
+  type AbilityIcon,
+  type ValorantContent,
+} from "@/lib/valorant/content";
 
 function Media({
   src,
   alt,
   className,
   style,
+  width,
+  height,
+  fallbackText,
+  eager = false,
 }: {
   src?: string | null;
   alt: string;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
+  width: number;
+  height: number;
+  fallbackText?: string;
+  eager?: boolean;
 }) {
-  if (!src) {
-    return <span className={`inline-block rounded-md bg-white/8 ${className ?? ""}`} style={style} />;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = Boolean(src && failedSrc === src);
+
+  if (!src || failed) {
+    return (
+      <span
+        className={`inline-grid place-items-center rounded-md bg-white/8 text-[10px] font-semibold uppercase text-[var(--muted)] ${className ?? ""}`}
+        style={style}
+        title={alt}
+      >
+        {fallbackText ?? alt.slice(0, 2)}
+      </span>
+    );
   }
+
   return (
-    <img
+    <Image
       src={src}
       alt={alt}
+      width={width}
+      height={height}
+      loading={eager ? "eager" : "lazy"}
       className={className}
       style={style}
-      loading="lazy"
-      referrerPolicy="no-referrer"
+      onError={() => setFailedSrc(src)}
     />
   );
 }
@@ -43,6 +74,9 @@ export function AgentPortrait({
     <Media
       src={agent?.icon}
       alt={name ?? "Agent"}
+      width={size}
+      height={size}
+      eager={size >= 40}
       className={className ?? "rounded-lg object-cover"}
       style={{ width: size, height: size }}
     />
@@ -65,6 +99,9 @@ export function RankIcon({
     <Media
       src={rank?.icon}
       alt={name ?? "Rank"}
+      width={size}
+      height={size}
+      eager
       className={className ?? "object-contain"}
       style={{ width: size, height: size }}
     />
@@ -85,6 +122,8 @@ export function MapThumb({
     <Media
       src={map?.icon || map?.splash}
       alt={name ?? "Map"}
+      width={160}
+      height={88}
       className={className ?? "h-8 w-[4.5rem] rounded object-cover"}
     />
   );
@@ -136,7 +175,14 @@ export function AbilityCasts({
           className="inline-flex items-center gap-1 text-[11px] text-[var(--muted)]"
         >
           {ability.icon ? (
-            <img src={ability.icon} alt={ability.name} className="h-4 w-4 object-contain opacity-90" />
+            <Media
+              src={ability.icon}
+              alt={ability.name}
+              width={16}
+              height={16}
+              fallbackText={SLOT_LABEL[ability.slot] ?? "?"}
+              className="h-4 w-4 object-contain opacity-90"
+            />
           ) : (
             <span className="font-mono text-[10px]">{SLOT_LABEL[ability.slot] ?? "?"}</span>
           )}

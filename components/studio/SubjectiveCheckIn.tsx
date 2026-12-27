@@ -3,42 +3,48 @@
 import { useState } from "react";
 import { submitSubjectiveReport } from "@/lib/sensitivity/studio-client";
 import type { SubjectivePhase, SubjectiveReport } from "@/lib/sensitivity/types";
+import {
+  CustomButton,
+  CustomScale,
+  CustomSelect,
+  CustomTextarea,
+} from "@/components/studio/ui";
 
-const PHASE_LABELS: Record<SubjectivePhase, string> = {
-  pre_session: "Pre-session",
-  post_block: "Post-block",
-  post_session: "Post-session",
-  post_match: "Post-match",
-};
+const PHASE_OPTIONS: Array<{ value: SubjectivePhase; label: string }> = [
+  { value: "pre_session", label: "Pre-session" },
+  { value: "post_block", label: "Post-block" },
+  { value: "post_session", label: "Post-session" },
+  { value: "post_match", label: "Post-match" },
+];
 
 const DIMENSIONS = [
   {
     key: "comfort" as const,
     label: "Comfort",
-    low: "1 — Awkward / strained",
-    high: "7 — Physically effortless",
-    hint: "Physical ease during mouse movement and grip.",
+    low: "Strained / awkward",
+    high: "Effortless",
+    hint: "Physical ease during movement and grip.",
   },
   {
     key: "confidence" as const,
     label: "Confidence",
-    low: "1 — Hesitant to commit",
-    high: "7 — Full trust in shots",
-    hint: "Perceived trust when taking duels and committing to flicks.",
+    low: "Hesitant",
+    high: "Full trust",
+    hint: "Perceived trust when taking shots.",
   },
   {
     key: "fatigue" as const,
     label: "Fatigue",
-    low: "1 — Fresh & rested",
-    high: "7 — Heavily fatigued",
-    hint: "Self-reported physical or mental tiredness (independent of drift metrics).",
+    low: "Fresh",
+    high: "Tired",
+    hint: "Self-reported physical or mental tiredness.",
   },
   {
     key: "familiarity" as const,
     label: "Familiarity",
-    low: "1 — Feels foreign",
-    high: "7 — Second nature",
-    hint: "How automatic the current sensitivity feels — distinct from comfort.",
+    low: "Foreign",
+    high: "Second nature",
+    hint: "How automatic the current sensitivity feels.",
   },
 ];
 
@@ -78,9 +84,8 @@ export default function SubjectiveCheckIn({
       ratings.fatigue !== null ||
       ratings.familiarity !== null ||
       Boolean(notes.trim());
-
     if (!hasAny) {
-      setError("Rate at least one dimension (1–7) or add a brief context note.");
+      setError("Rate at least one feeling (1–7) or add a quick note.");
       return;
     }
 
@@ -104,7 +109,7 @@ export default function SubjectiveCheckIn({
 
     setRatings({ comfort: null, confidence: null, fatigue: null, familiarity: null });
     setNotes("");
-    setNotice("Check-in saved separately from objective trial telemetry.");
+    setNotice("Check-in saved separately from objective trial data.");
     onSubmitted();
   }
 
@@ -113,84 +118,39 @@ export default function SubjectiveCheckIn({
       <form onSubmit={onSubmit} className="glass rounded-2xl p-6 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
-              Player-reported state
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+              Self-reported feel
             </p>
             <h3 className="display mt-1 text-xl font-semibold">Subjective check-in</h3>
-            <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
-              These four ratings are strictly self-reported — never inferred from mouse movement and never collapsed into a single score.
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Four separate ratings — never inferred from mouse movement and never averaged together.
             </p>
           </div>
-          <label className="block space-y-1">
-            <span className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">Phase</span>
-            <select
-              value={phase}
-              onChange={(e) => setPhase(e.target.value as SubjectivePhase)}
-              className="rounded-xl border border-[var(--line)] bg-[#0f131b] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
-            >
-              {Object.entries(PHASE_LABELS).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="w-44">
+            <CustomSelect label="Phase" value={phase} options={PHASE_OPTIONS} onChange={setPhase} />
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {DIMENSIONS.map((dim) => {
-            const selected = ratings[dim.key];
-            return (
-              <fieldset
-                key={dim.key}
-                className="rounded-xl border border-[var(--line)] bg-black/20 p-4 space-y-3"
-              >
-                <legend className="px-1 text-sm font-semibold">{dim.label}</legend>
-                <p className="text-xs text-[var(--muted)]">{dim.hint}</p>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label={`${dim.label} scale 1 to 7`}>
-                  {[1, 2, 3, 4, 5, 6, 7].map((value) => {
-                    const active = selected === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setRatings((prev) => ({
-                            ...prev,
-                            [dim.key]: prev[dim.key] === value ? null : value,
-                          }))
-                        }
-                        className={`h-9 w-9 rounded-lg border text-sm font-semibold tabular-nums transition ${
-                          active
-                            ? "border-[var(--accent)] bg-[var(--accent)]/20 text-[var(--text)]"
-                            : "border-[var(--line)] bg-black/25 text-[var(--muted)] hover:border-[var(--accent)]/50 hover:text-[var(--text)]"
-                        }`}
-                      >
-                        {value}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="flex justify-between text-[11px] text-[var(--muted)]">
-                  <span>{dim.low}</span>
-                  <span>{dim.high}</span>
-                </div>
-              </fieldset>
-            );
-          })}
+          {DIMENSIONS.map((dim) => (
+            <CustomScale
+              key={dim.key}
+              label={dim.label}
+              hint={dim.hint}
+              lowLabel={dim.low}
+              highLabel={dim.high}
+              value={ratings[dim.key]}
+              onChange={(next) => setRatings((prev) => ({ ...prev, [dim.key]: next }))}
+            />
+          ))}
         </div>
 
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium">Context note (optional)</span>
-          <textarea
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g., Changed chair height, slight wrist stiffness, low sleep last night..."
-            className="w-full rounded-xl border border-[var(--line)] bg-black/25 px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
-          />
-        </label>
+        <CustomTextarea
+          label="Context note (optional)"
+          value={notes}
+          onChange={setNotes}
+          placeholder="e.g., Changed chair height, slight wrist stiffness, low sleep..."
+        />
 
         {error && (
           <p role="alert" className="rounded-xl border border-[var(--bad)]/40 bg-[var(--bad)]/10 px-4 py-2 text-sm text-[var(--bad)]">
@@ -203,50 +163,34 @@ export default function SubjectiveCheckIn({
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn-primary rounded-xl px-5 py-2.5 text-sm">
-          {busy ? "Saving check-in..." : "Record Subjective Check-in"}
-        </button>
+        <CustomButton type="submit" variant="primary" disabled={busy}>
+          {busy ? "Saving..." : "Save check-in"}
+        </CustomButton>
       </form>
 
-      <section className="glass rounded-2xl p-6 space-y-4">
-        <h3 className="display text-xl font-semibold">Recent self-reports</h3>
-        {!recentReports.length ? (
-          <p className="text-sm text-[var(--muted)]">
-            No subjective check-ins recorded yet for this profile.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[38rem] text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--line)] text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-                  <th className="py-2 pr-3">Phase</th>
-                  <th className="py-2 pr-3">Comfort</th>
-                  <th className="py-2 pr-3">Confidence</th>
-                  <th className="py-2 pr-3">Fatigue</th>
-                  <th className="py-2 pr-3">Familiarity</th>
-                  <th className="py-2 pr-3">Recorded</th>
-                  <th className="py-2">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentReports.slice(0, 12).map((r) => (
-                  <tr key={r.id} className="border-b border-[var(--line)]/60">
-                    <td className="py-2.5 pr-3 font-medium">{PHASE_LABELS[r.phase]}</td>
-                    <td className="py-2.5 pr-3 tabular-nums">{r.comfort ?? "—"}</td>
-                    <td className="py-2.5 pr-3 tabular-nums">{r.confidence ?? "—"}</td>
-                    <td className="py-2.5 pr-3 tabular-nums">{r.fatigue ?? "—"}</td>
-                    <td className="py-2.5 pr-3 tabular-nums">{r.familiarity ?? "—"}</td>
-                    <td className="py-2.5 pr-3 text-[var(--muted)] whitespace-nowrap">
-                      {new Date(r.recordedAt).toLocaleString()}
-                    </td>
-                    <td className="py-2.5 text-[var(--muted)]">{r.notes || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {recentReports.length > 0 && (
+        <section className="glass rounded-2xl p-6 space-y-3">
+          <h3 className="display text-lg font-semibold">Recent check-ins</h3>
+          <div className="space-y-2">
+            {recentReports.slice(0, 8).map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-black/20 px-4 py-3 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-semibold capitalize">{r.phase.replaceAll("_", " ")}</span>
+                  <span className="text-[var(--muted)] tabular-nums">
+                    Comfort {r.comfort ?? "—"} · Confidence {r.confidence ?? "—"} · Fatigue {r.fatigue ?? "—"} · Familiarity {r.familiarity ?? "—"}
+                  </span>
+                </div>
+                <span className="text-[var(--muted)]">
+                  {new Date(r.recordedAt).toLocaleString()}
+                </span>
+              </div>
+            ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

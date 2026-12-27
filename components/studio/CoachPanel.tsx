@@ -1,13 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CustomButton } from "@/components/studio/ui";
 import type { CoachActionItem } from "@/lib/sensitivity/coach-guardrails";
+import type { AimPlaylist } from "@/lib/sensitivity/playlists";
 import {
   fetchStudioCoachHistory,
   requestStudioCoachAnalysis,
+  updateStudioProfile,
+  type StudioProfile,
 } from "@/lib/sensitivity/studio-client";
+import { suggestMissingProfileUpdates } from "@/lib/sensitivity/subjective-estimator";
 import type {
   AiObservation,
+  DerivedSensitivity,
   Recommendation,
   RecommendationOutcome,
 } from "@/lib/sensitivity/types";
@@ -21,12 +27,22 @@ const OUTCOME_STYLE: Record<RecommendationOutcome, string> = {
 
 export default function CoachPanel({
   profileId,
+  profile,
+  activeDerived,
   activeSensitivityConfigId,
   candidateConfigId,
+  fallbackPlaylist,
+  onPlayPlaylist,
+  onProfileUpdated,
 }: {
   profileId: string;
+  profile?: StudioProfile | null;
+  activeDerived?: DerivedSensitivity | null;
   activeSensitivityConfigId: string | null;
   candidateConfigId: string | null;
+  fallbackPlaylist?: AimPlaylist | null;
+  onPlayPlaylist?: (playlist: AimPlaylist) => void;
+  onProfileUpdated?: (profile: StudioProfile) => void;
 }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -35,6 +51,7 @@ export default function CoachPanel({
   const [observations, setObservations] = useState<AiObservation[]>([]);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [latestActionItems, setLatestActionItems] = useState<CoachActionItem[]>([]);
+  const [latestPlaylist, setLatestPlaylist] = useState<AimPlaylist | null>(null);
   const [latestGuardrailNotes, setLatestGuardrailNotes] = useState<string[]>([]);
 
   const loadHistory = useCallback(async () => {
@@ -72,6 +89,7 @@ export default function CoachPanel({
     setObservations((prev) => [res.data.observation, ...prev]);
     setRecommendations((prev) => [res.data.recommendation, ...prev]);
     setLatestActionItems(res.data.actionItems);
+    setLatestPlaylist(res.data.recommendedPlaylist);
     setLatestGuardrailNotes(res.data.guardrailNotes);
   }
 
@@ -95,14 +113,13 @@ export default function CoachPanel({
               Uses your existing multi-provider coach router (Gemini / Groq / Cerebras / OpenRouter / Mistral) on top of deterministic evidence gates. The AI cannot override failed gates or invent unverified references.
             </p>
           </div>
-          <button
-            type="button"
+          <CustomButton
+            variant="primary"
             disabled={busy || !aiAvailable}
             onClick={() => void handleAnalyze()}
-            className="btn-primary rounded-xl px-5 py-2.5 text-sm"
           >
-            {busy ? "Analyzing evidence..." : "Run AI Coach analysis"}
-          </button>
+            {busy ? "Analyzing evidence..." : "Run AI Coach"}
+          </CustomButton>
         </div>
 
         {!aiAvailable && (
@@ -174,6 +191,80 @@ export default function CoachPanel({
               </p>
             </div>
           )}
+
+          {(latestPlaylist || fallbackPlaylist) && onPlayPlaylist && (
+            <div className="rounded-xl border border-[var(--accent)]/40 bg-[color-mix(in_srgb,var(--accent)_8%,rgba(0,0,0,0.2))] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                    {latestPlaylist ? "AI Custom Drill Playlist" : "Suggested Practice Playlist"}
+                  </p>
+                  <p className="display text-lg font-semibold">
+                    {(latestPlaylist ?? fallbackPlaylist)!.title}
+                  </p>
+                  <p className="text-xs text-[var(--muted)]">
+                    {(latestPlaylist ?? fallbackPlaylist)!.rationale}
+                  </p>
+                </div>
+                <CustomButton
+                  variant="primary"
+                  onClick={() => onPlayPlaylist((latestPlaylist ?? fallbackPlaylist)!)}
+                >
+                  Play playlist →
+                </CustomButton>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(latestPlaylist ?? fallbackPlaylist)!.stages.map((st, idx) => (
+                  <span
+                    key={`${st.scenarioId}-${idx}`}
+                    className="rounded-md border border-[var(--line)] bg-black/30 px-2 py-0.5 text-[10px] text-[var(--text)]"
+                  >
+                    {st.customDrill?.label ?? st.scenarioId}{" "}
+                    <span className="text-[var(--muted)]">
+                      ({st.customDrill?.flow.endCondition === "timed" ? `${st.customDrill.flow.durationSec}s` : `${st.trials}t`})
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {profile && (() => {
+            const fill = suggestMissingProfileUpdates({
+              hardware: profile.hardware,
+              derived: activeDerived ?? null,
+            });
+            if (!fill.suggestions.length) return null;
+            return (
+              <div className="rounded-xl border border-[#2ee6c8]/35 bg-[#2ee6c8]/8 p-3.5 space-y-2 text-xs">
+                <p className="font-semibold uppercase tracking-[0.12em] text-[#2ee6c8]">
+                  Profile auto-fill suggestions
+                </p>
+                {fill.suggestions.map((sug) => (
+                  <div key={sug.field} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[var(--muted)]">
+                      Set <strong className="text-[var(--text)]">{sug.field === "aimingStyle" ? "aiming style" : "polling rate"}</strong> to{" "}
+                      <strong className="capitalize text-[#2ee6c8]">{String(sug.suggestedValue)}</strong> ({sug.reason})
+                    </span>
+                    <CustomButton
+                      variant="secondary"
+                      className="py-1 text-xs"
+                      onClick={() => {
+                        void updateStudioProfile({
+                          profileId: profile.id,
+                          hardware: { ...profile.hardware, [sug.field]: sug.suggestedValue },
+                        }).then((res) => {
+                          if (res.ok) onProfileUpdated?.(res.data.profile);
+                        });
+                      }}
+                    >
+                      Apply
+                    </CustomButton>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
           <div className="grid gap-4 md:grid-cols-2">
             {latestRec.rejectedAlternatives.length > 0 && (

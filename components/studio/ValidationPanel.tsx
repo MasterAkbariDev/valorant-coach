@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CustomButton, CustomInput } from "@/components/studio/ui";
 import { NON_CAUSAL_VALIDATION_DISCLAIMER } from "@/lib/sensitivity/validation-context";
 import {
   createValidationPeriod,
@@ -123,26 +124,19 @@ export default function ValidationPanel({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <label className="block space-y-1.5">
-            <span className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-              Initial post-match feedback / intent note (optional)
-            </span>
-            <input
-              type="text"
-              value={noteDraft}
-              onChange={(e) => setNoteDraft(e.target.value)}
-              placeholder="e.g., Validating 0.35 sens across 5 ranked matches..."
-              className="w-full rounded-xl border border-[var(--line)] bg-black/25 px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
-            />
-          </label>
-          <button
-            type="button"
+          <CustomInput
+            label="Post-match note (optional)"
+            value={noteDraft}
+            onChange={setNoteDraft}
+            placeholder="e.g., Testing 0.35 sens across 5 ranked matches..."
+          />
+          <CustomButton
+            variant="primary"
             disabled={busy || !activeSensitivityConfigId}
             onClick={() => void handleStart()}
-            className="btn-primary rounded-xl px-5 py-2.5 text-sm"
           >
-            Start validation window
-          </button>
+            Start window
+          </CustomButton>
         </div>
 
         {error && (
@@ -184,38 +178,38 @@ export default function ValidationPanel({
                 <div className="flex flex-wrap gap-2">
                   {period.status === "active" && (
                     <>
-                      <button
-                        type="button"
+                      <CustomButton
+                        variant="secondary"
+                        className="py-1.5 text-xs"
                         disabled={busy || !linkedRiotId}
                         onClick={() => void handleAction(period.id, "sync_matches", false)}
-                        className="nav-pill text-xs"
                       >
-                        Sync new matches
-                      </button>
-                      <button
-                        type="button"
+                        Sync new
+                      </CustomButton>
+                      <CustomButton
+                        variant="secondary"
+                        className="py-1.5 text-xs"
                         disabled={busy || !linkedRiotId}
                         onClick={() => void handleAction(period.id, "sync_matches", true)}
-                        className="nav-pill text-xs"
                       >
-                        Sync recent context
-                      </button>
-                      <button
-                        type="button"
+                        Sync recent
+                      </CustomButton>
+                      <CustomButton
+                        variant="ghost"
+                        className="py-1.5 text-xs"
                         disabled={busy}
                         onClick={() => void handleAction(period.id, "complete")}
-                        className="nav-pill text-xs"
                       >
                         Complete
-                      </button>
-                      <button
-                        type="button"
+                      </CustomButton>
+                      <CustomButton
+                        variant="danger"
+                        className="py-1.5 text-xs"
                         disabled={busy}
                         onClick={() => void handleAction(period.id, "cancel")}
-                        className="nav-pill text-xs"
                       >
                         Cancel
-                      </button>
+                      </CustomButton>
                     </>
                   )}
                 </div>

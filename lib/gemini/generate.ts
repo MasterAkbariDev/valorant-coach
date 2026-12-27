@@ -88,7 +88,25 @@ type GenerateArgs = {
   config?: Record<string, unknown>;
   accept?: (text: string) => boolean;
   skipLite?: boolean;
+  timeoutMs?: number;
 };
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs?: number): Promise<T> {
+  if (!timeoutMs || timeoutMs <= 0) return promise;
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`AI request timed out after ${timeoutMs}ms`)), timeoutMs);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
 
 export async function generateContentWithFallback(args: GenerateArgs) {
   const keys = [...new Set([lastGoodKey, ...geminiKeys()].filter(Boolean) as string[])];
@@ -111,11 +129,14 @@ export async function generateContentWithFallback(args: GenerateArgs) {
       let keyQuota = false;
       for (const config of configs) {
         try {
-          const response = await ai.models.generateContent({
-            model,
-            contents: args.contents as never,
-            config,
-          });
+          const response = await withTimeout(
+            ai.models.generateContent({
+              model,
+              contents: args.contents as never,
+              config,
+            }),
+            args.timeoutMs,
+          );
           const text = extractModelText(response);
           if (looksUnusable(text, args.accept)) {
             lastError = new Error("Model returned empty notes");

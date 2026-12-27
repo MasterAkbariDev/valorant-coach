@@ -7,8 +7,16 @@ type CoachArgs = {
   system: string;
   user: string;
   accept?: (text: string) => boolean;
-  /** Gemini structured-output schema. Defaults to the ranked-notes schema. */
+  /** Gemini structured-output schema. Defaults to the ranked-notes schema when omitted and not jsonOnly. */
   schema?: Record<string, unknown>;
+  /** Prefer fastest available provider (Groq/Cerebras before Gemini) for interactive UI flows. */
+  preferFast?: boolean;
+  /** Hard per-provider timeout budget in milliseconds. */
+  timeoutMs?: number;
+  /** Token ceiling for faster JSON generation. */
+  maxOutputTokens?: number;
+  /** Use lightweight JSON mode instead of attaching a large nested responseSchema. */
+  jsonOnly?: boolean;
 };
 
 function envList(value: string | undefined, fallback: string[]) {
@@ -66,23 +74,32 @@ export async function generateCoachText(args: CoachArgs) {
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   const mistralKey = process.env.MISTRAL_API_KEY?.trim();
   const hasGemini = geminiKeys().length > 0;
+  const deadline = args.timeoutMs ? Date.now() + args.timeoutMs : 0;
+  const remainingMs = () => (deadline ? Math.max(1000, deadline - Date.now()) : undefined);
 
-  if (hasGemini) {
+  const runGemini = async () => {
+    const config: Record<string, unknown> = {
+      systemInstruction: args.system,
+      responseMimeType: "application/json",
+      temperature: 0.2,
+      maxOutputTokens: args.maxOutputTokens ?? 8192,
+      thinkingConfig: { thinkingBudget: 0 },
+    };
+    if (!args.jsonOnly) {
+      config.responseSchema = args.schema ?? adviceSchema;
+    }
+    return generateContentWithFallback({
+      contents: args.user,
+      config,
+      accept: args.accept,
+      skipLite: !args.preferFast,
+      timeoutMs: remainingMs(),
+    });
+  };
+
+  if (hasGemini && !args.preferFast) {
     try {
-      const result = await generateContentWithFallback({
-        contents: args.user,
-        config: {
-          systemInstruction: args.system,
-          responseMimeType: "application/json",
-          responseSchema: args.schema ?? adviceSchema,
-          temperature: 0.2,
-          maxOutputTokens: 8192,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-        accept: args.accept,
-        skipLite: true,
-      });
-      return result;
+      return await runGemini();
     } catch (error) {
       errors.push(`gemini: ${providerError(error)}`);
     }
@@ -168,7 +185,15 @@ export async function generateCoachText(args: CoachArgs) {
     }
   }
 
-  if (hasGemini) {
+  if (hasGemini && args.preferFast) {
+    try {
+      return await runGemini();
+    } catch (error) {
+      errors.push(`gemini-fast: ${providerError(error)}`);
+    }
+  }
+
+  if (hasGemini && !args.preferFast) {
     try {
       return await generateContentWithFallback({
         contents: args.user,

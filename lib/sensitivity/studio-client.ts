@@ -1,5 +1,7 @@
+import type { SensFinderCandidateSummary, SensFinderPlan } from "@/lib/sensitivity/ai-sens-finder";
 import type { AdaptationState } from "@/lib/sensitivity/types";
 import type { CoachActionItem } from "@/lib/sensitivity/coach-guardrails";
+import type { AimPlaylist } from "@/lib/sensitivity/playlists";
 import type { LearningCurvePoint } from "@/lib/sensitivity/experiments";
 import type { CandidateComparisonInput, EvidenceGateResult } from "@/lib/sensitivity/recommendations";
 import type {
@@ -262,8 +264,25 @@ export function requestStudioCoachAnalysis(payload: {
     observation: AiObservation;
     recommendation: Recommendation;
     actionItems: CoachActionItem[];
+    recommendedPlaylist: AimPlaylist | null;
     guardrailNotes: string[];
   }>("/api/studio/coach", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestAiSensFinderRound(payload: {
+  profileId: string;
+  goalNote?: string | null;
+}) {
+  return requestJson<{
+    ok: true;
+    plan: SensFinderPlan;
+    targetConfig: SensitivityConfig;
+    createdNewConfig: boolean;
+    candidates: SensFinderCandidateSummary[];
+  }>("/api/studio/sens-finder", {
     method: "POST",
     body: JSON.stringify(payload),
   });

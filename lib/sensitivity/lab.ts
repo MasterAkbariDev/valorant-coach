@@ -16,6 +16,21 @@ export const VALORANT_HORIZONTAL_FOV_DEG = 103;
 /** Vertical pitch clamp to prevent gimbal flip (degrees). */
 export const MAX_PITCH_DEG = 85;
 
+/** Camera eye height above concrete range floor (meters). */
+export const LAB_EYE_HEIGHT_M = 1.65;
+
+/** Minimum vertical clearance between target bottom edge and floor (meters). */
+export const LAB_FLOOR_CLEARANCE_M = 0.35;
+
+/** Distinct interactive drill mechanics available in the 3D Aim Lab. */
+export type LabDrillType =
+  | "center_flick"
+  | "grid_3x3"
+  | "head_level"
+  | "timed_frenzy"
+  | "tracking_smooth"
+  | "tracking_reversal";
+
 /** EXPERIMENTAL threshold for detecting end of primary ballistic flick stroke (deg/s). */
 export const EXPERIMENTAL_PRIMARY_STROKE_STOP_DEG_PER_SEC = 35;
 
@@ -30,6 +45,7 @@ export interface LabScenarioSpec {
   label: string;
   description: string;
   mode: AimMode;
+  drillType: LabDrillType;
   engagementType: EngagementType;
   targetRangeM: number;
   distanceBand: DistanceBand;
@@ -38,12 +54,16 @@ export interface LabScenarioSpec {
   /** Spawn angular displacement range for flick/micro scenarios (deg). */
   minAmplitudeDeg: number;
   maxAmplitudeDeg: number;
-  /** Max vertical spawn angle (deg). */
+  /** Max vertical spawn angle (deg). Always clamped above range floor automatically. */
   maxPitchOffsetDeg: number;
+  /** Lock targets strictly to eye-level head height (pitch = 0°). */
+  fixedHeadHeight?: boolean;
   /** Trial count per block (defaults above minTrialsPerCell = 10 experimental gate). */
   trialsPerBlock: number;
   /** Tracking trial duration in ms (0 for click/flick trials). */
   trackingDurationMs: number;
+  /** Timed frenzy duration in seconds (0 when trial-count based). */
+  timedDurationSec?: number;
   /** Tracking angular speed in deg/s (0 for static targets). */
   trackingSpeedDegPerSec: number;
   /** True for direction-reversal tracking scenarios. */
@@ -59,10 +79,19 @@ export function angularTargetDiameterDeg(targetRadiusM: number, targetRangeM: nu
 }
 
 function makeScenario(
-  spec: Omit<LabScenarioSpec, "distanceBand" | "targetAngularSizeDeg">,
+  spec: Omit<LabScenarioSpec, "distanceBand" | "targetAngularSizeDeg" | "drillType"> & {
+    drillType?: LabDrillType;
+  },
 ): LabScenarioSpec {
+  const defaultDrill: LabDrillType =
+    spec.mode === "tracking"
+      ? spec.trackingReversals
+        ? "tracking_reversal"
+        : "tracking_smooth"
+      : "center_flick";
   return {
     ...spec,
+    drillType: spec.drillType ?? defaultDrill,
     distanceBand: classifyTargetRangeBand(spec.targetRangeM),
     targetAngularSizeDeg: Number(
       angularTargetDiameterDeg(spec.targetRadiusM, spec.targetRangeM).toFixed(3),
@@ -187,16 +216,72 @@ export const LAB_SCENARIOS: LabScenarioSpec[] = [
   makeScenario({
     id: "tactical_peek_long_v1",
     label: "Tactical Peek Hold (Long Range)",
-    description: "Tight 3°–8° horizontal angle adjustments at 28m simulating peek correction.",
+    description: "Tight 3°–8° eye-level angle adjustments at 28m simulating peek correction.",
     mode: "micro_adjust",
+    drillType: "head_level",
     engagementType: "tactical_peek",
     targetRangeM: 28,
     targetRadiusM: 0.26,
     minAmplitudeDeg: 3,
     maxAmplitudeDeg: 8,
-    maxPitchOffsetDeg: 1.5,
+    maxPitchOffsetDeg: 0,
+    fixedHeadHeight: true,
     trialsPerBlock: 12,
     trackingDurationMs: 0,
+    trackingSpeedDegPerSec: 0,
+    trackingReversals: false,
+  }),
+  makeScenario({
+    id: "gridshot_3x3_v1",
+    label: "Gridshot 3×3 (Medium Range)",
+    description: "3 simultaneous targets on a 3×3 grid — hit one and the next pops instantly.",
+    mode: "switching",
+    drillType: "grid_3x3",
+    engagementType: "medium_range",
+    targetRangeM: 16,
+    targetRadiusM: 0.42,
+    minAmplitudeDeg: 6,
+    maxAmplitudeDeg: 18,
+    maxPitchOffsetDeg: 7,
+    trialsPerBlock: 25,
+    trackingDurationMs: 0,
+    timedDurationSec: 30,
+    trackingSpeedDegPerSec: 0,
+    trackingReversals: false,
+  }),
+  makeScenario({
+    id: "head_level_flick_v1",
+    label: "Head-Level Practice (20m)",
+    description: "Fixed eye-level horizontal spawns across -22° to +22° — zero vertical drift.",
+    mode: "flick",
+    drillType: "head_level",
+    engagementType: "medium_range",
+    targetRangeM: 20,
+    targetRadiusM: 0.28,
+    minAmplitudeDeg: 5,
+    maxAmplitudeDeg: 22,
+    maxPitchOffsetDeg: 0,
+    fixedHeadHeight: true,
+    trialsPerBlock: 16,
+    trackingDurationMs: 0,
+    trackingSpeedDegPerSec: 0,
+    trackingReversals: false,
+  }),
+  makeScenario({
+    id: "timed_frenzy_30s_v1",
+    label: "30s Flick Blitz (Score Attack)",
+    description: "Continuous rapid target spawns for 30 seconds — maximize clean hits without panic.",
+    mode: "flick",
+    drillType: "timed_frenzy",
+    engagementType: "medium_range",
+    targetRangeM: 18,
+    targetRadiusM: 0.34,
+    minAmplitudeDeg: 6,
+    maxAmplitudeDeg: 22,
+    maxPitchOffsetDeg: 4.5,
+    trialsPerBlock: 30,
+    trackingDurationMs: 0,
+    timedDurationSec: 30,
     trackingSpeedDegPerSec: 0,
     trackingReversals: false,
   }),
@@ -315,7 +400,17 @@ function seededRng(seed: string): () => number {
   };
 }
 
-/** Deterministic target spawn generator for repeatable flick / micro-adjust trials. */
+/**
+ * Minimum safe vertical pitch angle (deg) so the bottom of a target sphere
+ * stays safely above the concrete range floor at ANY distance.
+ */
+export function minSafePitchDeg(targetRangeM: number, targetRadiusM: number): number {
+  const minCenterY = -LAB_EYE_HEIGHT_M + targetRadiusM + LAB_FLOOR_CLEARANCE_M;
+  const ratio = Math.max(-1, Math.min(1, minCenterY / Math.max(0.5, targetRangeM)));
+  return (Math.asin(ratio) * 180) / Math.PI;
+}
+
+/** Deterministic target spawn generator for repeatable flick / micro-adjust / head-level trials. */
 export function generateFlickTarget(
   scenario: LabScenarioSpec,
   seed: string,
@@ -326,14 +421,48 @@ export function generateFlickTarget(
     scenario.minAmplitudeDeg +
     rng() * (scenario.maxAmplitudeDeg - scenario.minAmplitudeDeg);
   const dirSign = rng() < 0.5 ? -1 : 1;
-  const pitchRatio = (rng() * 2 - 1) * scenario.maxPitchOffsetDeg;
-  const clampedPitch = Math.max(-amp * 0.65, Math.min(amp * 0.65, pitchRatio));
+
+  if (scenario.fixedHeadHeight || scenario.maxPitchOffsetDeg <= 0) {
+    return {
+      targetYawDeg: Number((dirSign * amp).toFixed(3)),
+      targetPitchDeg: 0,
+      amplitudeDeg: Number(amp.toFixed(3)),
+    };
+  }
+
+  const rawPitch = (rng() * 2 - 1) * scenario.maxPitchOffsetDeg;
+  const floorMinPitch = minSafePitchDeg(scenario.targetRangeM, scenario.targetRadiusM);
+  const boundedLow = Math.max(-amp * 0.65, floorMinPitch);
+  const boundedHigh = Math.max(boundedLow, amp * 0.65);
+  const clampedPitch = Math.max(boundedLow, Math.min(boundedHigh, rawPitch));
   const yawMag = Math.sqrt(Math.max(0, amp * amp - clampedPitch * clampedPitch));
   return {
     targetYawDeg: Number((dirSign * yawMag).toFixed(3)),
     targetPitchDeg: Number(clampedPitch.toFixed(3)),
     amplitudeDeg: Number(amp.toFixed(3)),
   };
+}
+
+/** Generates the 9 cell angles for a 3×3 Gridshot layout guaranteed above the floor. */
+export function getGrid3x3Cells(scenario: LabScenarioSpec): Array<{ cellId: number; yawDeg: number; pitchDeg: number }> {
+  const spacingYaw = 6.5;
+  const spacingPitch = 5.2;
+  const minPitch = minSafePitchDeg(scenario.targetRangeM, scenario.targetRadiusM);
+  const cells: Array<{ cellId: number; yawDeg: number; pitchDeg: number }> = [];
+  let idx = 0;
+  for (let row = -1; row <= 1; row += 1) {
+    const rawPitch = row * spacingPitch + (minPitch > -spacingPitch ? spacingPitch * 0.5 : 0);
+    const pitchDeg = Number(Math.max(minPitch, rawPitch).toFixed(3));
+    for (let col = -1; col <= 1; col += 1) {
+      cells.push({
+        cellId: idx,
+        yawDeg: Number((col * spacingYaw).toFixed(3)),
+        pitchDeg,
+      });
+      idx += 1;
+    }
+  }
+  return cells;
 }
 
 /** Deterministic target trajectory evaluator for smooth and direction-reversing tracking trials. */

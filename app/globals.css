@@ -150,6 +150,27 @@ body {
   to { background-position: 200% 50%; }
 }
 
+@keyframes lab-miss-flash {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+@keyframes lab-hit-flash {
+  0% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+.lab-flash-miss {
+  box-shadow: inset 0 0 90px 18px rgba(255, 58, 76, 0.72);
+  border: 2px solid rgba(255, 70, 85, 0.85);
+  animation: lab-miss-flash 0.34s ease-out forwards;
+}
+
+.lab-flash-hit {
+  box-shadow: inset 0 0 65px 10px rgba(61, 214, 140, 0.48);
+  animation: lab-hit-flash 0.24s ease-out forwards;
+}
+
 .fade-up {
   animation: fade-up 0.45s ease both;
 }

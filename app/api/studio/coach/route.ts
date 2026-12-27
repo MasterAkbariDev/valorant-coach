@@ -252,6 +252,7 @@ export async function POST(request: NextRequest) {
         observation,
         recommendation,
         actionItems: output.actionItems,
+        recommendedPlaylist: output.recommendedPlaylist,
         guardrailNotes: output.guardrailNotes,
       },
       { status: 201 },
