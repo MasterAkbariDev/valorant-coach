@@ -14,7 +14,9 @@ Security:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
+import os
 import sqlite3
 import time
 import urllib.parse
@@ -23,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(r"j:\Projects\valorant-coach")
+REPO_ROOT = Path(__file__).resolve().parents[3]
 DB_PATH = REPO_ROOT / "data" / "coach.db"
 VALORANT_GAME_ID = "516575"
 
@@ -67,25 +69,44 @@ def ensure_table(conn: sqlite3.Connection) -> None:
     )
 
 
-def get_token(cid: str, csec: str) -> str:
+def build_opener(proxy_url: str) -> urllib.request.OpenerDirector:
+    if proxy_url:
+        return urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+        )
+    return urllib.request.build_opener()
+
+
+def read_json_gzip(opener: urllib.request.OpenerDirector, req: urllib.request.Request, timeout: int = 20) -> dict[str, Any]:
+    with opener.open(req, timeout=timeout) as resp:
+        raw = resp.read()
+        if (resp.headers.get("Content-Encoding") or "").lower() == "gzip":
+            raw = gzip.decompress(raw)
+        return json.loads(raw.decode("utf-8"))
+
+
+def get_token(opener: urllib.request.OpenerDirector, cid: str, csec: str) -> str:
     req = urllib.request.Request(
         "https://id.twitch.tv/oauth2/token",
         data=urllib.parse.urlencode(
             {"client_id": cid, "client_secret": csec, "grant_type": "client_credentials"}
         ).encode(),
+        headers={"Accept-Encoding": "gzip"},
         method="POST",
     )
-    return json.loads(urllib.request.urlopen(req, timeout=15).read())["access_token"]
+    return read_json_gzip(opener, req, timeout=15)["access_token"]
 
 
 def snapshot_once(pages: int = 3, language: str | None = None) -> int:
     env = load_env()
     cid = env.get("TWITCH_CLIENT_ID", "")
     csec = env.get("TWITCH_CLIENT_SECRET", "")
+    proxy_url = os.environ.get("TWITCH_PROXY_URL", "").strip() or env.get("TWITCH_PROXY_URL", "").strip()
     if not cid or not csec:
         raise RuntimeError("Missing TWITCH_CLIENT_ID or TWITCH_CLIENT_SECRET in .env.local")
 
-    token = get_token(cid, csec)
+    opener = build_opener(proxy_url)
+    token = get_token(opener, cid, csec)
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(DB_PATH))
     ensure_table(conn)
@@ -103,9 +124,13 @@ def snapshot_once(pages: int = 3, language: str | None = None) -> int:
         q = urllib.parse.urlencode(params)
         req = urllib.request.Request(
             f"https://api.twitch.tv/helix/streams?{q}",
-            headers={"Client-Id": cid, "Authorization": f"Bearer {token}"},
+            headers={
+                "Client-Id": cid,
+                "Authorization": f"Bearer {token}",
+                "Accept-Encoding": "gzip",
+            },
         )
-        page = json.loads(urllib.request.urlopen(req, timeout=20).read())
+        page = read_json_gzip(opener, req, timeout=20)
         rows = page.get("data", [])
         if not rows:
             break

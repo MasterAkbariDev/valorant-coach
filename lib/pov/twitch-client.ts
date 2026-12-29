@@ -1,9 +1,78 @@
+import { spawn } from "node:child_process";
 import { getTwitchConfig, redactSecrets } from "@/lib/env";
 import { parseTwitchDurationToSeconds } from "./timestamps.ts";
 import type { PovTwitchChannel, PovTwitchVod, VodAvailabilityStatus } from "./types";
 
 const TWITCH_TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const TWITCH_HELIX_BASE = "https://api.twitch.tv/helix";
+
+/**
+ * Lightweight optional proxy fetch (uses system curl --compressed -K - when TWITCH_PROXY_URL is set,
+ * e.g. http://127.0.0.1:10808 on iran). Passes auth headers via stdin so tokens never appear in argv.
+ * Never downloads video bytes — JSON API metadata only.
+ */
+async function proxyFetch(
+  url: string,
+  init: { method?: string; headers?: Record<string, string>; body?: string },
+  proxyUrl: string,
+): Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> {
+  const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const lines = [
+    `url = "${esc(url)}"`,
+    `proxy = "${esc(proxyUrl)}"`,
+    `request = "${esc(init.method ?? "GET")}"`,
+    `max-time = 20`,
+    `write-out = "\\n__HTTP_STATUS__:%{http_code}"`,
+  ];
+  if (init.headers) {
+    for (const [k, v] of Object.entries(init.headers)) {
+      lines.push(`header = "${esc(`${k}: ${v}`)}"`);
+    }
+  }
+  if (init.body !== undefined) {
+    lines.push(`data-raw = "${esc(init.body)}"`);
+  }
+
+  const stdout = await new Promise<string>((resolve, reject) => {
+    const child = spawn("curl", ["-sS", "--compressed", "-K", "-"], {
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      out += chunk.toString("utf8");
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      err += chunk.toString("utf8");
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0 && !out.includes("__HTTP_STATUS__:")) {
+        reject(new Error(err.trim() || `curl exited with code ${code}`));
+      } else {
+        resolve(out);
+      }
+    });
+    child.stdin.write(lines.join("\n") + "\n");
+    child.stdin.end();
+  });
+
+  const marker = "\n__HTTP_STATUS__:";
+  const idx = stdout.lastIndexOf(marker);
+  const status = idx >= 0 ? Number(stdout.slice(idx + marker.length).trim()) || 0 : 0;
+  const bodyText = idx >= 0 ? stdout.slice(0, idx) : stdout;
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => {
+      try {
+        return JSON.parse(bodyText || "{}");
+      } catch {
+        return {};
+      }
+    },
+  };
+}
 
 export class TwitchApiError extends Error {
   status: number;
@@ -73,8 +142,29 @@ export function createTwitchClient(options: TwitchClientOptions = {}) {
   const envCfg = getTwitchConfig();
   const clientId = options.clientId ?? envCfg.clientId;
   const clientSecret = options.clientSecret ?? envCfg.clientSecret;
+  const proxyUrl = options.fetchFn ? "" : (process.env.TWITCH_PROXY_URL?.trim() || "");
   const fetchFn = options.fetchFn ?? fetch;
   const nowFn = options.nowFn ?? Date.now;
+
+  async function doRequest(
+    url: string,
+    init: { method?: string; headers?: Record<string, string>; body?: string },
+  ): Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> {
+    if (proxyUrl) {
+      return proxyFetch(url, init, proxyUrl);
+    }
+    const resp = await fetchFn(url, {
+      method: init.method,
+      headers: init.headers,
+      body: init.body,
+      cache: "no-store",
+    });
+    return {
+      ok: resp.ok,
+      status: resp.status,
+      json: () => resp.json().catch(() => ({})),
+    };
+  }
 
   let cachedToken: CachedToken | null = null;
 
@@ -101,7 +191,7 @@ export function createTwitchClient(options: TwitchClientOptions = {}) {
       grant_type: "client_credentials",
     });
 
-    const response = await fetchFn(TWITCH_TOKEN_URL, {
+    const response = await doRequest(TWITCH_TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
@@ -146,13 +236,12 @@ export function createTwitchClient(options: TwitchClientOptions = {}) {
       }
     }
 
-    const response = await fetchFn(url.toString(), {
+    const response = await doRequest(url.toString(), {
       headers: {
         "Client-Id": clientId,
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
       },
-      cache: "no-store",
     });
 
     if (response.status === 401 && !retried) {
