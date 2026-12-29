@@ -1,0 +1,17 @@
+[package]
+name = "tinyvision"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight pure-Rust Valorant kill-feed recognition engine with Rayon parallelism and FFmpeg integration."
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+rayon = "1.10"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-12-29T00:20:47.496948Z",
+  "matches": [
+    {
+      "match_id": "4748c71d-d8fd-4b2f-90c0-a67c1749b27c",
+      "map": "Abyss",
+      "started_at": "2026-12-28T09:58:02.758Z",
+      "agent_signature": {
+        "kills": [
+          {
+            "killer_agent": "clove",
+            "victim_agent": "sage",
+            "round": 2,
+            "time_in_round_ms": 38819,
+            "time_in_match_ms": 190609,
+            "role": "my_kill"
+          },
+          {
+            "killer_agent": "clove",
+            "victim_agent": "sage",
+            "round": 5,
+            "time_in_round_ms": 25736,
+            "time_in_match_ms": 425394,
+            "role": "my_kill"
+          },
+          {
+            "killer_agent": "clove",
+            "victim_agent": "iso",
+            "round": 6,
+            "time_in_round_ms": 12103,
+            "time_in_match_ms": 474510,
+            "role": "my_kill"
+          }
+        ],
+        "deaths": [
+          {
+            "killer_agent": "omen",
+            "victim_agent": "clove",
+            "round": 1,
+            "time_in_round_ms": 15802,
+            "time_in_match_ms": 70869,
+            "role": "my_death"
+          },
+          {
+            "killer_agent": "iso",
+            "victim_agent": "clove",
+            "round": 3,
+            "time_in_round_ms": 28006,
+            "time_in_match_ms": 265687,
+            "role": "my_death"
+          }
+        ],
+        "total_signature_events": 5
+      },
+      "full_coverage_vod_count": 0,
+      "candidate_vods": []
+    },
+    {
+      "match_id": "de5039d3-c95a-44d6-bef8-11340948aeb7",
+      "map": "Lotus",
+      "started_at": "2026-12-28T00:30:46.563Z",
+      "agent_signature": {
+        "kills": [
+          {
+            "killer_agent": "chamber",
+            "victim_agent": "raze",
+            "round": 2,
+            "time_in_round_ms": 2806,
+            "time_in_match_ms": 155753,
+            "role": "my_kill"
+          },
+          {
+            "killer_agent": "chamber",
+            "victim_agent": "chamber",
+            "round": 4,
+            "time_in_round_ms": 38101,
+            "time_in_match_ms": 381814,
+            "role": "my_kill"
+          },
+          {
+            "killer_agent": "chamber",
+            "victim_agent": "chamber",
+            "round": 6,
+            "time_in_round_ms": 9091,
+            "time_in_match_ms": 505245,
+            "role": "my_kill"
+          }
+        ],
+        "deaths": [
+          {
+            "killer_agent": "jett",
+            "victim_agent": "chamber",
+            "round": 1,
+            "time_in_round_ms": 50964,
+            "time_in_match_ms": 106031,
+            "role": "my_death"
+          },
+          {
+            "killer_agent": "fade",
+            "victim_agent": "chamber",
+            "round": 2,
+            "time_in_round_ms": 63126,
+            "time_in_match_ms": 216073,
+            "role": "my_death"
+          }
+        ],
+        "total_signature_events": 5
+      },
+      "full_coverage_vod_count": 0,
+      "candidate_vods": []
+    },
+    {
+      "match_id": "f5d9c8cf-7a27-4cbe-a393-0d37d590c10b",
+      "map": "Lotus",
+      "started_at": "2026-12-27T11:46:00.474Z",
+      "agent_signature": {
+        "kills": [
+          {
+            "killer_agent": "clove",
+            "victim_agent": "fade",
+            "round": 1,
+            "time_in_round_ms": 52119,
+            "time_in_match_ms": 107182,
+            "role": "my_kill"
+          },
+          {
+            "killer_agent": "clove",
+            "victim_agent": "cypher",
+            "round": 2,
+            "time_in_round_ms": 36615,
+            "time_in_match_ms": 180805,
+            "role": "my_kill"
+          },
+          {
+            "killer_agent": "clove",
+            "victim_agent": "omen",
+            "round": 6,
+            "time_in_round_ms": 14239,
+            "time_in_match_ms": 473430,
+            "role": "my_kill"
+          }
+        ],
+        "deaths": [
+          {
+            "killer_agent": "raze",
+            "victim_agent": "clove",
+            "round": 3,
+            "time_in_round_ms": 51243,
+            "time_in_match_ms": 269055,
+            "role": "my_death"
+          },
+          {
+            "killer_agent": "raze",
+            "victim_agent": "clove",
+            "round": 5,
+            "time_in_round_ms": 32481,
+            "time_in_match_ms": 407806,
+            "role": "my_death"
+          }
+        ],
+        "total_signature_events": 5
+      },
+      "full_coverage_vod_count": 0,
+      "candidate_vods": []
+    }
+  ]
+}

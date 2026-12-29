@@ -43,3 +43,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# TinyVision local artifacts & personal screenshots
+/modules/tinyvision/.venv/
+/modules/tinyvision/rust/target/
+/modules/tinyvision/Samples/
+/modules/tinyvision/dataset/portrait_crops/
+/modules/tinyvision/dataset/frames/
+/modules/tinyvision/dataset/raw/
+/modules/tinyvision/dataset/rejected/
+/modules/tinyvision/data/debug_crops/
+__pycache__/
+*.pyc

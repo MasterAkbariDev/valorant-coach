@@ -1,0 +1,221 @@
+{
+  "generated_at": "2026-12-29T00:37:33.143206+00:00",
+  "matches_scanned": 30,
+  "logins_checked": 1934,
+  "twitch_accounts_found": 496,
+  "total_overlapping_candidates": 3,
+  "enemy_candidates": [
+    {
+      "role": "enemy",
+      "is_opponent": true,
+      "match_id": "e96054ab-3db5-411b-b691-d56af93a27dd",
+      "map": "Abyss",
+      "mode": "Competitive",
+      "match_started_at": "2026-12-24T02:26:08.808Z",
+      "my_agent": "Hush",
+      "player_riot_id": "waterfall#yasud",
+      "player_agent": "Clove",
+      "twitch_login": "waterfallvlrt",
+      "twitch_display_name": "waterfallvlrt",
+      "broadcaster_type": "",
+      "vod_id": "2967334871",
+      "vod_url": "https://www.twitch.tv/videos/2967334871",
+      "vod_title": "asc 1 to asc 3 | VALORANT",
+      "vod_created_at": "2026-12-24T02:25:06Z",
+      "vod_duration": "14m58s",
+      "vod_views": 9,
+      "vod_language": "en",
+      "looks_valorant_title": true,
+      "kills_covered": 9,
+      "deaths_covered": 6,
+      "signature_kills": [
+        {
+          "role": "my_kill",
+          "round": 1,
+          "time_in_round_ms": 34324,
+          "time_in_match_ms": 89385,
+          "killer_agent": "hush",
+          "victim_agent": "sova"
+        },
+        {
+          "role": "my_kill",
+          "round": 3,
+          "time_in_round_ms": 35490,
+          "time_in_match_ms": 260261,
+          "killer_agent": "hush",
+          "victim_agent": "neon"
+        },
+        {
+          "role": "my_kill",
+          "round": 4,
+          "time_in_round_ms": 35635,
+          "time_in_match_ms": 332902,
+          "killer_agent": "hush",
+          "victim_agent": "clove"
+        }
+      ],
+      "signature_deaths": [
+        {
+          "role": "my_death",
+          "round": 1,
+          "time_in_round_ms": 34507,
+          "time_in_match_ms": 89568,
+          "killer_agent": "neon",
+          "victim_agent": "hush"
+        },
+        {
+          "role": "my_death",
+          "round": 2,
+          "time_in_round_ms": 10827,
+          "time_in_match_ms": 154291,
+          "killer_agent": "sova",
+          "victim_agent": "hush"
+        }
+      ],
+      "estimated_seek_sec": 147,
+      "verification_status": "ground_truth_confirmed"
+    },
+    {
+      "role": "enemy",
+      "is_opponent": true,
+      "match_id": "da54434e-e472-479b-a6c5-63bd1f33e76a",
+      "map": "Corrode",
+      "mode": "Competitive",
+      "match_started_at": "2026-12-23T21:12:14.738Z",
+      "my_agent": "Fade",
+      "player_riot_id": "Shawty#9l11",
+      "player_agent": "Clove",
+      "twitch_login": "shawty",
+      "twitch_display_name": "Shawty",
+      "broadcaster_type": "partner",
+      "vod_id": "2967045334",
+      "vod_url": "https://www.twitch.tv/videos/2967045334",
+      "vod_title": "FLASHBACK WL HARLEY 22 LA ROOKIE DU SASP !eneba !horusx",
+      "vod_created_at": "2026-12-23T20:17:36Z",
+      "vod_duration": "7h21m0s",
+      "vod_views": 3983,
+      "vod_language": "fr",
+      "looks_valorant_title": false,
+      "kills_covered": 22,
+      "deaths_covered": 17,
+      "signature_kills": [
+        {
+          "role": "my_kill",
+          "round": 1,
+          "time_in_round_ms": 7835,
+          "time_in_match_ms": 62903,
+          "killer_agent": "fade",
+          "victim_agent": "phoenix"
+        },
+        {
+          "role": "my_kill",
+          "round": 1,
+          "time_in_round_ms": 17892,
+          "time_in_match_ms": 72960,
+          "killer_agent": "fade",
+          "victim_agent": "jett"
+        },
+        {
+          "role": "my_kill",
+          "round": 4,
+          "time_in_round_ms": 21864,
+          "time_in_match_ms": 333164,
+          "killer_agent": "fade",
+          "victim_agent": "clove"
+        }
+      ],
+      "signature_deaths": [
+        {
+          "role": "my_death",
+          "round": 1,
+          "time_in_round_ms": 23447,
+          "time_in_match_ms": 78515,
+          "killer_agent": "fade",
+          "victim_agent": "fade"
+        },
+        {
+          "role": "my_death",
+          "round": 3,
+          "time_in_round_ms": 41480,
+          "time_in_match_ms": 263047,
+          "killer_agent": "phoenix",
+          "victim_agent": "fade"
+        }
+      ],
+      "estimated_seek_sec": 3336,
+      "verification_status": "weak_name_overlap_needs_verify"
+    }
+  ],
+  "teammate_candidates": [
+    {
+      "role": "teammate",
+      "is_opponent": false,
+      "match_id": "2f4f0964-08e9-407f-8d75-6e34017b3882",
+      "map": "Summit",
+      "mode": "Competitive",
+      "match_started_at": "2026-12-26T20:56:57.801Z",
+      "my_agent": "Reyna",
+      "player_riot_id": "HuNt3r#4709",
+      "player_agent": "Chamber",
+      "twitch_login": "hunt3r",
+      "twitch_display_name": "Hunt3r",
+      "broadcaster_type": "partner",
+      "vod_id": "2969603371",
+      "vod_url": "https://www.twitch.tv/videos/2969603371",
+      "vod_title": "Happy Holidays full on 🎄🍪 looking for a run !Super ironMon !plus - guess tomorrows Mystery game",
+      "vod_created_at": "2026-12-26T20:30:13Z",
+      "vod_duration": "8h30m20s",
+      "vod_views": 2371,
+      "vod_language": "en",
+      "looks_valorant_title": true,
+      "kills_covered": 27,
+      "deaths_covered": 14,
+      "signature_kills": [
+        {
+          "role": "my_kill",
+          "round": 2,
+          "time_in_round_ms": 8789,
+          "time_in_match_ms": 164960,
+          "killer_agent": "reyna",
+          "victim_agent": "jett"
+        },
+        {
+          "role": "my_kill",
+          "round": 3,
+          "time_in_round_ms": 26188,
+          "time_in_match_ms": 251771,
+          "killer_agent": "reyna",
+          "victim_agent": "phoenix"
+        },
+        {
+          "role": "my_kill",
+          "round": 3,
+          "time_in_round_ms": 27758,
+          "time_in_match_ms": 253341,
+          "killer_agent": "reyna",
+          "victim_agent": "clove"
+        }
+      ],
+      "signature_deaths": [
+        {
+          "role": "my_death",
+          "round": 1,
+          "time_in_round_ms": 54155,
+          "time_in_match_ms": 109223,
+          "killer_agent": "clove",
+          "victim_agent": "reyna"
+        },
+        {
+          "role": "my_death",
+          "round": 4,
+          "time_in_round_ms": 9588,
+          "time_in_match_ms": 364858,
+          "killer_agent": "phoenix",
+          "victim_agent": "reyna"
+        }
+      ],
+      "estimated_seek_sec": 1764,
+      "verification_status": "strong_candidate_needs_frame_verify"
+    }
+  ]
+}

@@ -36,6 +36,7 @@ export function getPublicConfig() {
     hasGeminiKey,
     hasCoachAi,
     hasHenrikKey: Boolean(process.env.HENRIK_DEV_API_KEY),
+    hasTwitchConfig: Boolean(process.env.TWITCH_CLIENT_ID?.trim() && process.env.TWITCH_CLIENT_SECRET?.trim()),
     geminiModel: process.env.GEMINI_MODEL || "gemini-3.6-flash",
   };
 }
@@ -82,6 +83,22 @@ export function getHenrikKey() {
   return process.env.HENRIK_DEV_API_KEY?.trim() || "";
 }
 
+export function getTwitchConfig() {
+  const clientId = process.env.TWITCH_CLIENT_ID?.trim() || "";
+  const clientSecret = process.env.TWITCH_CLIENT_SECRET?.trim() || "";
+  return {
+    clientId,
+    clientSecret,
+    configured: Boolean(clientId && clientSecret),
+  };
+}
+
+export function getPovLeadInSeconds() {
+  const raw = Number(process.env.POV_LEAD_IN_SECONDS);
+  if (!Number.isFinite(raw) || raw < 0) return 5;
+  return Math.min(30, Math.round(raw));
+}
+
 export function redactSecrets(message: string) {
   return message
     .replace(/AQ\.[A-Za-z0-9_-]+/g, "AQ.[redacted]")
@@ -89,5 +106,7 @@ export function redactSecrets(message: string) {
     .replace(/HDEV-[A-Za-z0-9-]+/gi, "HDEV-[redacted]")
     .replace(/gsk_[A-Za-z0-9]+/g, "gsk_[redacted]")
     .replace(/sk-or-v1-[A-Za-z0-9]+/g, "sk-or-[redacted]")
-    .replace(/csk-[A-Za-z0-9]+/g, "csk-[redacted]");
+    .replace(/csk-[A-Za-z0-9]+/g, "csk-[redacted]")
+    .replace(/oauth:[A-Za-z0-9_-]+/gi, "oauth:[redacted]")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]");
 }

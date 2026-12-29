@@ -1,0 +1,50 @@
+{
+  "source": "klips_user_provided_ground_truth",
+  "player_riot_id": "Zetaツ#9958",
+  "vods": [
+    {
+      "vod_id": "2967334871",
+      "twitch_login": "waterfallvlrt",
+      "broadcaster_type": "non-affiliate",
+      "language": "en",
+      "title": "asc 1 to asc 3 | VALORANT",
+      "created_at": "2026-12-24T02:25:06Z",
+      "duration": "14m58s",
+      "views": 9,
+      "role": "enemy",
+      "riot_id_in_match": "waterfall#yasud",
+      "agent": "Clove",
+      "map": "Abyss",
+      "match_started_at": "2026-12-24T02:26:08.808Z",
+      "clips": [
+        { "url": "https://www.twitch.tv/videos/2967334871?t=0h7m35s", "vod_seek_sec": 455, "round": 5, "match_elapsed_sec": 400.4, "lead_in_sec": 8.2, "event": "my_kill: hush -> sova" },
+        { "url": "https://www.twitch.tv/videos/2967334871?t=0h11m13s", "vod_seek_sec": 673, "round": 8, "match_elapsed_sec": 613.9, "lead_in_sec": 3.7, "event": "my_kill: hush -> neon" }
+      ]
+    },
+    {
+      "vod_id": "2967259906",
+      "twitch_login": "scttino",
+      "broadcaster_type": "affiliate",
+      "language": "it",
+      "title": "kiao piao miao - curatevi e auguri",
+      "created_at": "2026-12-24T00:49:29Z",
+      "duration": "2h15m10s",
+      "views": 64,
+      "role": "enemy_or_teammate_unmatched_riot_id",
+      "riot_id_in_match": "likely Skai#ANSIA (Killjoy, Italian) — confirm visually",
+      "map": "Sunset",
+      "match_started_at": "2026-12-24T01:49:28.375Z",
+      "clips": [
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h7m10s", "vod_seek_sec": 4030, "round": 5, "match_elapsed_sec": 451.8, "delta_sec": 21.2, "event": "my_kill_4k: jett -> killjoy/jett/clove/raze" },
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h11m6s", "vod_seek_sec": 4266, "round": 7, "match_elapsed_sec": 647.5, "delta_sec": -19.1, "event": "my_death: raze -> jett" },
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h22m59s", "vod_seek_sec": 4979, "round": 15, "match_elapsed_sec": 1358.5, "delta_sec": -21.1, "event": "my_death: killjoy -> jett" },
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h31m0s", "vod_seek_sec": 5460, "round": 21, "match_elapsed_sec": 1885.5, "delta_sec": 24.9, "event": "my_kill: jett -> killjoy" }
+      ]
+    }
+  ],
+  "key_insights": [
+    "scttino's VOD title ('kiao piao miao - curatevi e auguri') contains ZERO Valorant keywords and his Riot ID does NOT match 'scttino' — proving live stream indexing + pure agent-pair verification is mandatory.",
+    "Short VODs like waterfallvlrt (14m58s covering a 29m match) require kill-window overlap instead of whole-match coverage.",
+    "Real clip offsets vary from -21s to +25s around wall-clock match time (due to stream delay, clip padding, and clock skew), so event verification should scan a ±30-60s frame window."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "clean": {
+    "images_detected": 41,
+    "images_with_death_indicator": 40,
+    "total_entries": 99,
+    "known_portraits": 189,
+    "total_portraits": 198,
+    "known_rate_pct": 95.5,
+    "avg_latency_ms": 187.12,
+    "agreement_vs_clean_pct": 100.0
+  },
+  "1080p": {
+    "images_detected": 41,
+    "images_with_death_indicator": 41,
+    "total_entries": 100,
+    "known_portraits": 187,
+    "total_portraits": 200,
+    "known_rate_pct": 93.5,
+    "avg_latency_ms": 203.98,
+    "agreement_vs_clean_pct": 90.9
+  },
+  "720p": {
+    "images_detected": 41,
+    "images_with_death_indicator": 41,
+    "total_entries": 103,
+    "known_portraits": 197,
+    "total_portraits": 206,
+    "known_rate_pct": 95.6,
+    "avg_latency_ms": 192.79,
+    "agreement_vs_clean_pct": 94.9
+  },
+  "jpeg_q50": {
+    "images_detected": 41,
+    "images_with_death_indicator": 40,
+    "total_entries": 99,
+    "known_portraits": 188,
+    "total_portraits": 198,
+    "known_rate_pct": 94.9,
+    "avg_latency_ms": 184.72,
+    "agreement_vs_clean_pct": 97.0
+  },
+  "brightness_contrast": {
+    "images_detected": 41,
+    "images_with_death_indicator": 40,
+    "total_entries": 99,
+    "known_portraits": 191,
+    "total_portraits": 198,
+    "known_rate_pct": 96.5,
+    "avg_latency_ms": 152.92,
+    "agreement_vs_clean_pct": 98.0
+  },
+  "720p_jpeg_q30_blur": {
+    "images_detected": 42,
+    "images_with_death_indicator": 41,
+    "total_entries": 109,
+    "known_portraits": 196,
+    "total_portraits": 218,
+    "known_rate_pct": 89.9,
+    "avg_latency_ms": 110.14,
+    "agreement_vs_clean_pct": 87.8
+  }
+}

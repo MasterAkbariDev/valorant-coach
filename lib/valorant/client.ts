@@ -226,6 +226,25 @@ export async function getRecentMatchDetails(
     .filter((match): match is MatchDetail => Boolean(match));
 }
 
+/**
+ * Non-breaking helper for Community POV Finder: fetches raw HenrikDev v4 match objects
+ * so full participant rosters and team IDs remain intact.
+ */
+export async function getRawRecentMatches(
+  identity: PlayerIdentity,
+  options?: { mode?: string; size?: number; platform?: Platform },
+): Promise<unknown[]> {
+  const platform = options?.platform || platformFor(null);
+  const path = identity.puuid
+    ? `/valorant/v4/by-puuid/matches/${pathEncode(identity.region, platform, identity.puuid)}`
+    : `/valorant/v4/matches/${pathEncode(identity.region, platform, identity.name, identity.tag)}`;
+  const data = await henrikGet<unknown>(path, {
+    mode: options?.mode,
+    size: options?.size ?? 10,
+  });
+  return asList(data);
+}
+
 function attachRr(details: MatchDetail[], history: RrHistoryEntry[]) {
   const byId = new Map(history.filter((row) => row.matchId).map((row) => [row.matchId, row.rrChange]));
   return details.map((detail) => ({

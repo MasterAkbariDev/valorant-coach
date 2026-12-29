@@ -5,7 +5,7 @@ import type { MatchAdvice, MatchReview } from "@/types/analysis";
 
 let db: Database.Database | null = null;
 
-function getDb() {
+export function getDb() {
   if (db) return db;
   const dir = path.join(process.cwd(), "data");
   fs.mkdirSync(dir, { recursive: true });

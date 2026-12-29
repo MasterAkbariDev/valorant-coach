@@ -1,0 +1,4083 @@
+{
+  "version": "0.2.0",
+  "status": "draft_needs_manual_review",
+  "primary_target": "is_my_death",
+  "categories": [
+    {
+      "id": 1,
+      "name": "astra",
+      "display_name": "Astra"
+    },
+    {
+      "id": 2,
+      "name": "breach",
+      "display_name": "Breach"
+    },
+    {
+      "id": 3,
+      "name": "brimstone",
+      "display_name": "Brimstone"
+    },
+    {
+      "id": 4,
+      "name": "chamber",
+      "display_name": "Chamber"
+    },
+    {
+      "id": 5,
+      "name": "clove",
+      "display_name": "Clove"
+    },
+    {
+      "id": 6,
+      "name": "cypher",
+      "display_name": "Cypher"
+    },
+    {
+      "id": 7,
+      "name": "deadlock",
+      "display_name": "Deadlock"
+    },
+    {
+      "id": 8,
+      "name": "fade",
+      "display_name": "Fade"
+    },
+    {
+      "id": 9,
+      "name": "gekko",
+      "display_name": "Gekko"
+    },
+    {
+      "id": 10,
+      "name": "harbor",
+      "display_name": "Harbor"
+    },
+    {
+      "id": 11,
+      "name": "hush",
+      "display_name": "Hush"
+    },
+    {
+      "id": 12,
+      "name": "iso",
+      "display_name": "Iso"
+    },
+    {
+      "id": 13,
+      "name": "jett",
+      "display_name": "Jett"
+    },
+    {
+      "id": 14,
+      "name": "kay_o",
+      "display_name": "KAY/O"
+    },
+    {
+      "id": 15,
+      "name": "killjoy",
+      "display_name": "Killjoy"
+    },
+    {
+      "id": 16,
+      "name": "miks",
+      "display_name": "Miks"
+    },
+    {
+      "id": 17,
+      "name": "neon",
+      "display_name": "Neon"
+    },
+    {
+      "id": 18,
+      "name": "omen",
+      "display_name": "Omen"
+    },
+    {
+      "id": 19,
+      "name": "phoenix",
+      "display_name": "Phoenix"
+    },
+    {
+      "id": 20,
+      "name": "raze",
+      "display_name": "Raze"
+    },
+    {
+      "id": 21,
+      "name": "reyna",
+      "display_name": "Reyna"
+    },
+    {
+      "id": 22,
+      "name": "sage",
+      "display_name": "Sage"
+    },
+    {
+      "id": 23,
+      "name": "skye",
+      "display_name": "Skye"
+    },
+    {
+      "id": 24,
+      "name": "sova",
+      "display_name": "Sova"
+    },
+    {
+      "id": 25,
+      "name": "tejo",
+      "display_name": "Tejo"
+    },
+    {
+      "id": 26,
+      "name": "veto",
+      "display_name": "Veto"
+    },
+    {
+      "id": 27,
+      "name": "viper",
+      "display_name": "Viper"
+    },
+    {
+      "id": 28,
+      "name": "vyse",
+      "display_name": "Vyse"
+    },
+    {
+      "id": 29,
+      "name": "waylay",
+      "display_name": "Waylay"
+    },
+    {
+      "id": 30,
+      "name": "yoru",
+      "display_name": "Yoru"
+    },
+    {
+      "id": 31,
+      "name": "unknown",
+      "display_name": "Unknown"
+    }
+  ],
+  "images": [
+    {
+      "id": 1,
+      "file_name": "Screenshot 2026-12-28 132409.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2115,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "omen",
+          "killer_confidence": 0.9151,
+          "killer_margin": 0.395,
+          "victim_agent": "clove",
+          "victim_confidence": 0.711,
+          "victim_margin": 0.339,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.162,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8131
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            691,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2112,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.8513,
+          "killer_margin": 0.3178,
+          "victim_agent": "breach",
+          "victim_confidence": 0.8584,
+          "victim_margin": 0.5685,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0022,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8548
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "file_name": "Screenshot 2026-12-28 132415.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2023,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "iso",
+          "killer_confidence": 0.9028,
+          "killer_margin": 0.3295,
+          "victim_agent": "clove",
+          "victim_confidence": 0.6435,
+          "victim_margin": 0.3002,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1278,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7732
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2037,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "iso",
+          "killer_confidence": 0.9064,
+          "killer_margin": 0.4603,
+          "victim_agent": "breach",
+          "victim_confidence": 0.8135,
+          "victim_margin": 0.3953,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0015,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8599
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "file_name": "Screenshot 2026-12-28 132420.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2070,
+            179,
+            478,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2072,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "omen",
+          "killer_confidence": 0.9061,
+          "killer_margin": 0.4608,
+          "victim_agent": "clove",
+          "victim_confidence": 0.711,
+          "victim_margin": 0.3632,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.2259,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8085
+        },
+        {
+          "entry_bbox": [
+            2051,
+            127,
+            483,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2132,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "unknown",
+          "killer_confidence": 0.4625,
+          "killer_margin": 0.0507,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.748,
+          "victim_margin": 0.5292,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0017,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6053
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "file_name": "Screenshot 2026-12-28 132427.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2000,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7766,
+          "killer_margin": 0.2766,
+          "victim_agent": "clove",
+          "victim_confidence": 0.7032,
+          "victim_margin": 0.3613,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1587,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7399
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1936,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.797,
+          "killer_margin": 0.268,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7681,
+          "victim_margin": 0.4709,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7826
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2011,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.6688,
+          "killer_margin": 0.0978,
+          "victim_agent": "hush",
+          "victim_confidence": 0.8247,
+          "victim_margin": 0.454,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.0543,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7468
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "file_name": "Screenshot 2026-12-28 132434.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1978,
+            179,
+            570,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2011,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.8702,
+          "killer_margin": 0.3903,
+          "victim_agent": "clove",
+          "victim_confidence": 0.6978,
+          "victim_margin": 0.3443,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1746,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.784
+        },
+        {
+          "entry_bbox": [
+            2016,
+            127,
+            532,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2024,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.6726,
+          "killer_margin": 0.114,
+          "victim_agent": "iso",
+          "victim_confidence": 0.9136,
+          "victim_margin": 0.5346,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.2137,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7931
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "file_name": "Screenshot 2026-12-28 132442.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2025,
+            231,
+            523,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2027,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "omen",
+          "killer_confidence": 0.8832,
+          "killer_margin": 0.4599,
+          "victim_agent": "clove",
+          "victim_confidence": 0.6987,
+          "victim_margin": 0.3514,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.2076,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.791
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2085,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "omen",
+          "killer_confidence": 0.9116,
+          "killer_margin": 0.4659,
+          "victim_agent": "breach",
+          "victim_confidence": 0.8498,
+          "victim_margin": 0.5318,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.001,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8807
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2040,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.6443,
+          "killer_margin": 0.0989,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7737,
+          "victim_margin": 0.5583,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0001,
+          "yellow_right_ratio": 0.0005,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.709
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "file_name": "Screenshot 2026-12-28 132452.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1869,
+            127,
+            679,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2023,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "iso",
+          "killer_confidence": 0.8936,
+          "killer_margin": 0.4526,
+          "victim_agent": "clove",
+          "victim_confidence": 0.6982,
+          "victim_margin": 0.3578,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1414,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7959
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "file_name": "Screenshot 2026-12-28 132500.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2555,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            702,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2006,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2439,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.8366,
+          "killer_margin": 0.2342,
+          "victim_agent": "clove",
+          "victim_confidence": 0.7065,
+          "victim_margin": 0.3696,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1602,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7715
+        },
+        {
+          "entry_bbox": [
+            2097,
+            127,
+            447,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2077,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2439,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "sage",
+          "killer_confidence": 0.9251,
+          "killer_margin": 0.3176,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.8842,
+          "victim_margin": 0.4379,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0004,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.9046
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "file_name": "Screenshot 2026-12-28 132507.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2039,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7666,
+          "killer_margin": 0.2228,
+          "victim_agent": "clove",
+          "victim_confidence": 0.712,
+          "victim_margin": 0.355,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1646,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7393
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "file_name": "Screenshot 2026-12-28 132527.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2144,
+            127,
+            404,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2124,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "sage",
+          "killer_confidence": 0.9224,
+          "killer_margin": 0.3039,
+          "victim_agent": "clove",
+          "victim_confidence": 0.7062,
+          "victim_margin": 0.346,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0004,
+          "yellow_right_ratio": 0.2882,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8143
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "file_name": "Screenshot 2026-12-28 132542.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2080,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "skye",
+          "killer_confidence": 0.9045,
+          "killer_margin": 0.3666,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7977,
+          "victim_margin": 0.4105,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1378,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8511
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2115,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.786,
+          "killer_margin": 0.281,
+          "victim_agent": "jett",
+          "victim_confidence": 0.7897,
+          "victim_margin": 0.4209,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7878
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1936,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.7638,
+          "killer_margin": 0.2574,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7647,
+          "victim_margin": 0.5209,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.1448,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7643
+        },
+        {
+          "entry_bbox": [
+            1842,
+            283,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1935,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2441,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "skye",
+          "killer_confidence": 0.5857,
+          "killer_margin": 0.049,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.2485,
+          "victim_margin": 0.0256,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": false,
+          "occluded": true,
+          "confidence": 0.4171
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "file_name": "Screenshot 2026-12-28 132600.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1990,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "iso",
+          "killer_confidence": 0.8639,
+          "killer_margin": 0.4243,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7724,
+          "victim_margin": 0.377,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1111,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8181
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2104,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.8174,
+          "killer_margin": 0.2082,
+          "victim_agent": "skye",
+          "victim_confidence": 0.9081,
+          "victim_margin": 0.3885,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0001,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8628
+        },
+        {
+          "entry_bbox": [
+            2155,
+            231,
+            393,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2132,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "kay_o",
+          "killer_confidence": 0.6097,
+          "killer_margin": 0.197,
+          "victim_agent": "iso",
+          "victim_confidence": 0.9134,
+          "victim_margin": 0.4933,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7615
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "file_name": "Screenshot 2026-12-28 132610.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2139,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.8867,
+          "killer_margin": 0.3287,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7913,
+          "victim_margin": 0.4013,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1317,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.839
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1953,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "yoru",
+          "killer_confidence": 0.8536,
+          "killer_margin": 0.3341,
+          "victim_agent": "iso",
+          "victim_confidence": 0.9259,
+          "victim_margin": 0.5129,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0371,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8898
+        },
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1997,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "skye",
+          "killer_confidence": 0.8945,
+          "killer_margin": 0.3387,
+          "victim_agent": "gekko",
+          "victim_confidence": 0.8224,
+          "victim_margin": 0.4752,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0285,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8584
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "file_name": "Screenshot 2026-12-28 132621.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1966,
+            231,
+            582,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2067,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.6712,
+          "killer_margin": 0.0973,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.6497,
+          "victim_margin": 0.2538,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1323,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6604
+        },
+        {
+          "entry_bbox": [
+            1951,
+            127,
+            597,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1953,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "iso",
+          "killer_confidence": 0.9164,
+          "killer_margin": 0.34,
+          "victim_agent": "gekko",
+          "victim_confidence": 0.7994,
+          "victim_margin": 0.411,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0265,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8579
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            699,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1874,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "yoru",
+          "killer_confidence": 0.8815,
+          "killer_margin": 0.3654,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.744,
+          "victim_margin": 0.4977,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0038,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8127
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "file_name": "Screenshot 2026-12-28 132628.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2021,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.8579,
+          "killer_margin": 0.275,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7882,
+          "victim_margin": 0.4008,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1321,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8231
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            691,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1873,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7656,
+          "killer_margin": 0.2152,
+          "victim_agent": "gekko",
+          "victim_confidence": 0.7961,
+          "victim_margin": 0.4642,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0289,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7809
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            695,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1908,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.8361,
+          "killer_margin": 0.1971,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7575,
+          "victim_margin": 0.5086,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0005,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7968
+        },
+        {
+          "entry_bbox": [
+            1842,
+            283,
+            698,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2064,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.6714,
+          "killer_margin": 0.1465,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.4294,
+          "victim_margin": 0.0236,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.5504
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "file_name": "Screenshot 2026-12-28 132646.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            703,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1947,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "iso",
+          "killer_confidence": 0.9094,
+          "killer_margin": 0.4716,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7792,
+          "victim_margin": 0.3881,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1277,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8443
+        },
+        {
+          "entry_bbox": [
+            2109,
+            127,
+            424,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2144,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.836,
+          "killer_margin": 0.2625,
+          "victim_agent": "clove",
+          "victim_confidence": 0.8249,
+          "victim_margin": 0.4316,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8304
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            695,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2023,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.763,
+          "killer_margin": 0.2793,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.8847,
+          "victim_margin": 0.4775,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8238
+        },
+        {
+          "entry_bbox": [
+            1842,
+            283,
+            699,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1876,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "gekko",
+          "killer_confidence": 0.8278,
+          "killer_margin": 0.3516,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.4989,
+          "victim_margin": 0.2724,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0218,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6633
+        },
+        {
+          "entry_bbox": [
+            1842,
+            335,
+            691,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1998,
+            335,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            335,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7739,
+          "killer_margin": 0.1959,
+          "victim_agent": "clove",
+          "victim_confidence": 0.7422,
+          "victim_margin": 0.4758,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7581
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "file_name": "Screenshot 2026-12-28 132655.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2531,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1907,
+            231,
+            605,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1995,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2415,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.8812,
+          "killer_margin": 0.4116,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.804,
+          "victim_margin": 0.4105,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1492,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8426
+        },
+        {
+          "entry_bbox": [
+            1827,
+            127,
+            681,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1972,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2416,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.7393,
+          "killer_margin": 0.2838,
+          "victim_agent": "jett",
+          "victim_confidence": 0.7622,
+          "victim_margin": 0.4886,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.0982,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7508
+        },
+        {
+          "entry_bbox": [
+            1822,
+            179,
+            683,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1847,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2415,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7592,
+          "killer_margin": 0.2793,
+          "victim_agent": "gekko",
+          "victim_confidence": 0.8026,
+          "victim_margin": 0.4673,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0265,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7809
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "file_name": "Screenshot 2026-12-28 132713.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": []
+    },
+    {
+      "id": 19,
+      "file_name": "Screenshot 2026-12-28 132721.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1912,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.8057,
+          "killer_margin": 0.3509,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7995,
+          "victim_margin": 0.4053,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1496,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8026
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1904,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7666,
+          "killer_margin": 0.3222,
+          "victim_agent": "hush",
+          "victim_confidence": 0.8645,
+          "victim_margin": 0.4914,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0045,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8155
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2037,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.7497,
+          "killer_margin": 0.2812,
+          "victim_agent": "skye",
+          "victim_confidence": 0.9158,
+          "victim_margin": 0.4014,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8327
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "file_name": "Screenshot 2026-12-28 132736.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2088,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.8047,
+          "killer_margin": 0.2331,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7248,
+          "victim_margin": 0.41,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1734,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7648
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "file_name": "Screenshot 2026-12-28 132746.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1435,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2000,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7861,
+          "killer_margin": 0.2117,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7162,
+          "victim_margin": 0.4055,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1677,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7511
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1877,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "fade",
+          "killer_confidence": 0.8722,
+          "killer_margin": 0.4094,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7616,
+          "victim_margin": 0.467,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0001,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8169
+        },
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1897,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "fade",
+          "killer_confidence": 0.879,
+          "killer_margin": 0.4057,
+          "victim_agent": "astra",
+          "victim_confidence": 0.6913,
+          "victim_margin": 0.4008,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7852
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "file_name": "Screenshot 2026-12-28 132754.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1922,
+            127,
+            626,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1942,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7633,
+          "killer_margin": 0.2651,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7209,
+          "victim_margin": 0.4015,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1875,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7421
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "file_name": "Screenshot 2026-12-28 132801.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2557,
+      "height": 1421,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1841,
+            135,
+            705,
+            44
+          ],
+          "killer_portrait_bbox": [
+            2230,
+            135,
+            88,
+            44
+          ],
+          "victim_portrait_bbox": [
+            2446,
+            135,
+            88,
+            44
+          ],
+          "killer_agent": "unknown",
+          "killer_confidence": 0.3855,
+          "killer_margin": 0.0189,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.4229,
+          "victim_margin": 0.0788,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0075,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": false,
+          "occluded": true,
+          "confidence": 0.4042
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "file_name": "Screenshot 2026-12-28 132806.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2557,
+      "height": 1437,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1841,
+            127,
+            705,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2090,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2444,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.8132,
+          "killer_margin": 0.2736,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7511,
+          "victim_margin": 0.4482,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1833,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7822
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "file_name": "Screenshot 2026-12-28 132816.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2048,
+            231,
+            492,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2049,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "astra",
+          "killer_confidence": 0.6544,
+          "killer_margin": 0.0852,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7157,
+          "victim_margin": 0.4195,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.2349,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.685
+        },
+        {
+          "entry_bbox": [
+            1898,
+            127,
+            635,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1900,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "astra",
+          "killer_confidence": 0.6568,
+          "killer_margin": 0.1233,
+          "victim_agent": "fade",
+          "victim_confidence": 0.8854,
+          "victim_margin": 0.4812,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7711
+        },
+        {
+          "entry_bbox": [
+            2070,
+            179,
+            463,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2078,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.6902,
+          "killer_margin": 0.0556,
+          "victim_agent": "fade",
+          "victim_confidence": 0.8798,
+          "victim_margin": 0.4764,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.2964,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.785
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "file_name": "Screenshot 2026-12-28 132823.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1952,
+            231,
+            589,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1954,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "raze",
+          "killer_confidence": 0.8245,
+          "killer_margin": 0.3892,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7087,
+          "victim_margin": 0.4037,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.202,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7666
+        },
+        {
+          "entry_bbox": [
+            1929,
+            127,
+            619,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1985,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "astra",
+          "killer_confidence": 0.6864,
+          "killer_margin": 0.2105,
+          "victim_agent": "fade",
+          "victim_confidence": 0.8865,
+          "victim_margin": 0.4665,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7864
+        },
+        {
+          "entry_bbox": [
+            1994,
+            179,
+            543,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1995,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "omen",
+          "killer_confidence": 0.8935,
+          "killer_margin": 0.3773,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7699,
+          "victim_margin": 0.5293,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8317
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "file_name": "Screenshot 2026-12-28 132828.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1877,
+            179,
+            664,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1942,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.761,
+          "killer_margin": 0.2587,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7035,
+          "victim_margin": 0.402,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1743,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7323
+        },
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            693,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1897,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2444,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "fade",
+          "killer_confidence": 0.8848,
+          "killer_margin": 0.4201,
+          "victim_agent": "astra",
+          "victim_confidence": 0.675,
+          "victim_margin": 0.3575,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7799
+        },
+        {
+          "entry_bbox": [
+            1842,
+            231,
+            691,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2095,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "fade",
+          "killer_confidence": 0.879,
+          "killer_margin": 0.3158,
+          "victim_agent": "waylay",
+          "victim_confidence": 0.8628,
+          "victim_margin": 0.5547,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0078,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8709
+        },
+        {
+          "entry_bbox": [
+            1842,
+            283,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1970,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "fade",
+          "killer_confidence": 0.8649,
+          "killer_margin": 0.3813,
+          "victim_agent": "fade",
+          "victim_confidence": 0.6386,
+          "victim_margin": 0.229,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.001,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7517
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "file_name": "Screenshot 2026-12-28 132834.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1958,
+            179,
+            590,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2007,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "astra",
+          "killer_confidence": 0.6643,
+          "killer_margin": 0.2435,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7304,
+          "victim_margin": 0.4091,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.2056,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6974
+        },
+        {
+          "entry_bbox": [
+            2028,
+            127,
+            520,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2036,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.6867,
+          "killer_margin": 0.0853,
+          "victim_agent": "fade",
+          "victim_confidence": 0.8833,
+          "victim_margin": 0.4244,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.2779,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.785
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "file_name": "Screenshot 2026-12-28 132840.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1941,
+            127,
+            600,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1942,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7303,
+          "killer_margin": 0.19,
+          "victim_agent": "chamber",
+          "victim_confidence": 0.7071,
+          "victim_margin": 0.4023,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0004,
+          "yellow_right_ratio": 0.1924,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7187
+        },
+        {
+          "entry_bbox": [
+            1842,
+            179,
+            692,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2043,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "omen",
+          "killer_confidence": 0.8845,
+          "killer_margin": 0.3666,
+          "victim_agent": "fade",
+          "victim_confidence": 0.8791,
+          "victim_margin": 0.4611,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8818
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "file_name": "Screenshot 2026-12-28 132849.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2557,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2062,
+            179,
+            479,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2160,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7606,
+          "killer_margin": 0.2582,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7904,
+          "victim_margin": 0.4006,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1719,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7755
+        },
+        {
+          "entry_bbox": [
+            2047,
+            127,
+            488,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2055,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.7648,
+          "killer_margin": 0.1972,
+          "victim_agent": "hush",
+          "victim_confidence": 0.7878,
+          "victim_margin": 0.4428,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.2027,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7763
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "file_name": "Screenshot 2026-12-28 132858.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2546,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1833,
+            127,
+            702,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2075,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "raze",
+          "killer_confidence": 0.8503,
+          "killer_margin": 0.3815,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7687,
+          "victim_margin": 0.3858,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1365,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8095
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "file_name": "Screenshot 2026-12-28 132901.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2558,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2024,
+            179,
+            518,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2075,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2442,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "raze",
+          "killer_confidence": 0.8408,
+          "killer_margin": 0.3991,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7758,
+          "victim_margin": 0.3791,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0005,
+          "yellow_right_ratio": 0.1632,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8083
+        },
+        {
+          "entry_bbox": [
+            2058,
+            127,
+            478,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2067,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2444,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.7589,
+          "killer_margin": 0.1719,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.8964,
+          "victim_margin": 0.482,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.2222,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8276
+        },
+        {
+          "entry_bbox": [
+            2091,
+            231,
+            443,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2093,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2412,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "neon",
+          "killer_confidence": 0.6242,
+          "killer_margin": 0.0958,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.5216,
+          "victim_margin": 0.0146,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0284,
+          "yellow_right_ratio": 0.0012,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.5729
+        },
+        {
+          "entry_bbox": [
+            2158,
+            283,
+            377,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2202,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2444,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "kay_o",
+          "killer_confidence": 0.5175,
+          "killer_margin": 0.1031,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.345,
+          "victim_margin": 0.115,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": false,
+          "occluded": true,
+          "confidence": 0.4312
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "file_name": "Screenshot 2026-12-28 132906.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2541,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1982,
+            283,
+            548,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1983,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2440,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.784,
+          "killer_margin": 0.2386,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.4062,
+          "victim_margin": 0.115,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0912,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.5951
+        },
+        {
+          "entry_bbox": [
+            1953,
+            127,
+            577,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2048,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2440,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "raze",
+          "killer_confidence": 0.8209,
+          "killer_margin": 0.3385,
+          "victim_agent": "jett",
+          "victim_confidence": 0.4948,
+          "victim_margin": 0.2456,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0003,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6579
+        },
+        {
+          "entry_bbox": [
+            2048,
+            179,
+            482,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2098,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2440,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "phoenix",
+          "killer_confidence": 0.8364,
+          "killer_margin": 0.2136,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.4314,
+          "victim_margin": 0.0853,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0002,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6339
+        },
+        {
+          "entry_bbox": [
+            2058,
+            231,
+            472,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2067,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2440,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.748,
+          "killer_margin": 0.1392,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.5785,
+          "victim_margin": 0.1637,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.2147,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.6633
+        },
+        {
+          "entry_bbox": [
+            2066,
+            335,
+            464,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2068,
+            335,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2440,
+            335,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.7518,
+          "killer_margin": 0.1932,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.4344,
+          "victim_margin": 0.1993,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.001,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.5931
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "file_name": "Screenshot 2026-12-28 132909.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2544,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1832,
+            127,
+            701,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2029,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.8778,
+          "killer_margin": 0.39,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7996,
+          "victim_margin": 0.4007,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1209,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8387
+        },
+        {
+          "entry_bbox": [
+            1832,
+            179,
+            701,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2094,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "neon",
+          "killer_confidence": 0.8438,
+          "killer_margin": 0.3526,
+          "victim_agent": "phoenix",
+          "victim_confidence": 0.8359,
+          "victim_margin": 0.3109,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0003,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8398
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "file_name": "Screenshot 2026-12-28 132916.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2550,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1945,
+            231,
+            594,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2043,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2444,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.8078,
+          "killer_margin": 0.3688,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7824,
+          "victim_margin": 0.3825,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1521,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7951
+        },
+        {
+          "entry_bbox": [
+            1951,
+            127,
+            584,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1998,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.8366,
+          "killer_margin": 0.2557,
+          "victim_agent": "jett",
+          "victim_confidence": 0.8132,
+          "victim_margin": 0.5433,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8249
+        },
+        {
+          "entry_bbox": [
+            1997,
+            179,
+            539,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2048,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2444,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7993,
+          "killer_margin": 0.2314,
+          "victim_agent": "raze",
+          "victim_confidence": 0.8388,
+          "victim_margin": 0.493,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.001,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8191
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "file_name": "Screenshot 2026-12-28 132921.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1943,
+            179,
+            598,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1986,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.7843,
+          "killer_margin": 0.1696,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7863,
+          "victim_margin": 0.3904,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1382,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7853
+        },
+        {
+          "entry_bbox": [
+            1983,
+            127,
+            550,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1985,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.7589,
+          "killer_margin": 0.2009,
+          "victim_agent": "clove",
+          "victim_confidence": 0.8246,
+          "victim_margin": 0.5127,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7917
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "file_name": "Screenshot 2026-12-28 132928.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2545,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            2026,
+            137,
+            507,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2249,
+            137,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2438,
+            137,
+            90,
+            45
+          ],
+          "killer_agent": "unknown",
+          "killer_confidence": 0.399,
+          "killer_margin": 0.014,
+          "victim_agent": "unknown",
+          "victim_confidence": 0.2548,
+          "victim_margin": 0.0514,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0385,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": false,
+          "occluded": true,
+          "confidence": 0.3269
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "file_name": "Screenshot 2026-12-28 132936.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2553,
+      "height": 1435,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1936,
+            179,
+            605,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1986,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "neon",
+          "killer_confidence": 0.8388,
+          "killer_margin": 0.2947,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7905,
+          "victim_margin": 0.4,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0237,
+          "yellow_right_ratio": 0.1369,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8146
+        },
+        {
+          "entry_bbox": [
+            2069,
+            127,
+            466,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2089,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.8047,
+          "killer_margin": 0.3185,
+          "victim_agent": "jett",
+          "victim_confidence": 0.7697,
+          "victim_margin": 0.521,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7872
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "file_name": "Screenshot 2026-12-28 132942.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2545,
+      "height": 1437,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1832,
+            179,
+            702,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2029,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "neon",
+          "killer_confidence": 0.8271,
+          "killer_margin": 0.2731,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7987,
+          "victim_margin": 0.4013,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0006,
+          "yellow_right_ratio": 0.1211,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8129
+        },
+        {
+          "entry_bbox": [
+            1832,
+            127,
+            702,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1985,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "raze",
+          "killer_confidence": 0.8302,
+          "killer_margin": 0.3922,
+          "victim_agent": "clove",
+          "victim_confidence": 0.838,
+          "victim_margin": 0.5371,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8341
+        },
+        {
+          "entry_bbox": [
+            1891,
+            231,
+            642,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2086,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7398,
+          "killer_margin": 0.1776,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.8956,
+          "victim_margin": 0.4833,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8177
+        },
+        {
+          "entry_bbox": [
+            1951,
+            283,
+            583,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1998,
+            283,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            283,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7407,
+          "killer_margin": 0.1383,
+          "victim_agent": "neon",
+          "victim_confidence": 0.5753,
+          "victim_margin": 0.3059,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0205,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.658
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "file_name": "Screenshot 2026-12-28 132946.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2554,
+      "height": 1438,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1993,
+            127,
+            547,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2091,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "jett",
+          "killer_confidence": 0.7151,
+          "killer_margin": 0.2507,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7879,
+          "victim_margin": 0.4052,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1643,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7515
+        },
+        {
+          "entry_bbox": [
+            2029,
+            179,
+            505,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2030,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "clove",
+          "killer_confidence": 0.8145,
+          "killer_margin": 0.2878,
+          "victim_agent": "hush",
+          "victim_confidence": 0.791,
+          "victim_margin": 0.4538,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8028
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "file_name": "Screenshot 2026-12-28 132954.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2557,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1972,
+            231,
+            570,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2023,
+            231,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2442,
+            231,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.8756,
+          "killer_margin": 0.4435,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.7767,
+          "victim_margin": 0.3803,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1631,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8261
+        },
+        {
+          "entry_bbox": [
+            1933,
+            127,
+            611,
+            45
+          ],
+          "killer_portrait_bbox": [
+            1941,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "reyna",
+          "killer_confidence": 0.7694,
+          "killer_margin": 0.2468,
+          "victim_agent": "hush",
+          "victim_confidence": 0.8559,
+          "victim_margin": 0.4868,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": true,
+          "yellow_left_ratio": 0.1897,
+          "yellow_right_ratio": 0.0,
+          "is_my_death": false,
+          "is_my_kill": true,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8126
+        },
+        {
+          "entry_bbox": [
+            2027,
+            179,
+            508,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2026,
+            179,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            179,
+            90,
+            45
+          ],
+          "killer_agent": "chamber",
+          "killer_confidence": 0.7615,
+          "killer_margin": 0.2779,
+          "victim_agent": "raze",
+          "victim_confidence": 0.827,
+          "victim_margin": 0.4812,
+          "yellow_right_indicator": false,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0002,
+          "yellow_right_ratio": 0.0003,
+          "is_my_death": false,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.7942
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "file_name": "Screenshot 2026-12-28 133000.png",
+      "source_session": "local_samples_2026_12_28",
+      "width": 2559,
+      "height": 1439,
+      "review_status": "needs_review",
+      "entries": [
+        {
+          "entry_bbox": [
+            1842,
+            127,
+            706,
+            45
+          ],
+          "killer_portrait_bbox": [
+            2032,
+            127,
+            90,
+            45
+          ],
+          "victim_portrait_bbox": [
+            2443,
+            127,
+            90,
+            45
+          ],
+          "killer_agent": "hush",
+          "killer_confidence": 0.8379,
+          "killer_margin": 0.4301,
+          "victim_agent": "reyna",
+          "victim_confidence": 0.8015,
+          "victim_margin": 0.4053,
+          "yellow_right_indicator": true,
+          "yellow_left_indicator": false,
+          "yellow_left_ratio": 0.0,
+          "yellow_right_ratio": 0.1485,
+          "is_my_death": true,
+          "is_my_kill": false,
+          "readable": true,
+          "occluded": false,
+          "confidence": 0.8197
+        }
+      ]
+    }
+  ]
+}

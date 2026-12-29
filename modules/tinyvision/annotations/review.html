@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyVision — Annotation Review Tool</title>
+  <style>
+    :root { --bg:#0d1017; --card:#161b26; --line:#2a3245; --text:#eef0f4; --muted:#9aa3b5; --accent:#ff4655; --yellow:#e8c55a; --good:#3dd68c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); background:#111520; position:sticky; top:0; z-index:10; }
+    h1 { margin:0; font-size:18px; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button, label.btn { cursor:pointer; border:1px solid var(--line); background:#1c2333; color:var(--text); border-radius:8px; padding:7px 12px; font-size:13px; }
+    button.primary { background:var(--accent); border-color:var(--accent); color:#0b0d12; font-weight:700; }
+    button:hover, label.btn:hover { filter:brightness(1.1); }
+    input[type=file] { display:none; }
+    main { display:grid; grid-template-columns:1fr 420px; gap:16px; padding:16px 20px; max-width:1560px; margin:0 auto; }
+    @media (max-width:1050px) { main { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .preview-wrap { position:relative; overflow:auto; background:#090b10; border-radius:10px; border:1px solid var(--line); min-height:240px; }
+    canvas { display:block; max-width:100%; height:auto; }
+    .entry { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:10px; background:#121722; }
+    .entry.death { border-color:var(--yellow); }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+    select, input[type=text] { background:#0d1017; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:12px; }
+    .tag { font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+    .tag.death { color:var(--yellow); border-color:var(--yellow); }
+    .tag.verified { color:var(--good); border-color:var(--good); }
+    .muted { color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TinyVision — Annotation Review Tool</h1>
+      <div class="muted" id="stats">Load annotations.json and the Samples/ folder to verify death labels.</div>
+    </div>
+    <div class="controls">
+      <label class="btn">Load annotations.json<input type="file" id="annFile" accept=".json" /></label>
+      <label class="btn">Load Samples/ folder<input type="file" id="imgFiles" webkitdirectory multiple accept="image/*" /></label>
+      <button id="prevBtn">← Prev</button>
+      <button id="nextBtn">Next →</button>
+      <button id="markVerifiedBtn">Mark image verified</button>
+      <button class="primary" id="exportBtn">Export verified JSON</button>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <div class="row" style="justify-content:space-between;margin-top:0;margin-bottom:8px">
+        <strong id="imgTitle">No image loaded</strong>
+        <span class="tag" id="imgStatus">—</span>
+      </div>
+      <div class="preview-wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+      <p class="muted" style="margin-top:8px">Tip: Zoomed view focuses on the top-right kill feed. Yellow boxes = <code>yellow_right_indicator</code> (death candidate).</p>
+    </section>
+    <aside class="card">
+      <div class="row" style="justify-content:space-between;margin-top:0;margin-bottom:8px">
+        <strong>Entries</strong>
+        <button id="addEntryBtn">+ Add entry</button>
+      </div>
+      <div id="entriesList" class="muted">No entries loaded yet.</div>
+    </aside>
+  </main>
+
+  <script>
+    let dataset = null;
+    let imageMap = new Map();
+    let idx = 0;
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const statsEl = document.getElementById('stats');
+    const titleEl = document.getElementById('imgTitle');
+    const statusEl = document.getElementById('imgStatus');
+    const listEl = document.getElementById('entriesList');
+
+    function agentOptions(selected) {
+      const cats = dataset?.categories || [{ name: 'unknown', display_name: 'Unknown' }];
+      return cats.map(c => `<option value="${c.name}" ${c.name === selected ? 'selected' : ''}>${c.display_name}</option>`).join('');
+    }
+
+    function updateStats() {
+      if (!dataset) return;
+      const total = dataset.images.length;
+      const verified = dataset.images.filter(i => i.review_status === 'verified').length;
+      statsEl.textContent = `Image ${idx + 1}/${total} · Verified: ${verified}/${total} · Primary target: is_my_death`;
+    }
+
+    function drawCurrent() {
+      if (!dataset || !dataset.images.length) return;
+      updateStats();
+      const item = dataset.images[idx];
+      titleEl.textContent = item.file_name;
+      statusEl.textContent = item.review_status;
+      statusEl.className = 'tag ' + (item.review_status === 'verified' ? 'verified' : '');
+
+      const file = imageMap.get(item.file_name);
+      if (!file) {
+        canvas.width = 640; canvas.height = 180;
+        ctx.fillStyle = '#090b10'; ctx.fillRect(0, 0, 640, 180);
+        ctx.fillStyle = '#9aa3b5'; ctx.font = '14px system-ui';
+        ctx.fillText('Load the Samples/ folder to display kill-feed preview.', 20, 90);
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          const x0 = Math.floor(img.width * 0.70);
+          const y0 = Math.floor(img.height * 0.06);
+          const cw = img.width - x0;
+          const ch = Math.floor(img.height * 0.25);
+          canvas.width = cw;
+          canvas.height = ch;
+          ctx.drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+          item.entries.forEach((e, i) => {
+            const [ex, ey, ew, eh] = e.entry_bbox;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = e.is_my_death === true ? '#e8c55a' : '#ff4655';
+            ctx.strokeRect(ex - x0, ey - y0, ew, eh);
+            ctx.fillStyle = '#000c';
+            ctx.fillRect(ex - x0, ey - y0 - 16, 44, 16);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText(`E${i}`, ex - x0 + 6, ey - y0 - 4);
+          });
+        };
+        img.src = URL.createObjectURL(file);
+      }
+
+      listEl.innerHTML = '';
+      if (!item.entries.length) {
+        listEl.innerHTML = '<div class="muted">No entries on this frame.</div>';
+        return;
+      }
+      item.entries.forEach((e, i) => {
+        const div = document.createElement('div');
+        div.className = 'entry' + (e.is_my_death === true ? ' death' : '');
+        const deathVal = e.is_my_death === true ? 'true' : (e.is_my_death === false ? 'false' : 'unknown');
+        div.innerHTML = `
+          <div class="row" style="justify-content:space-between;margin-top:0">
+            <strong>E${i} ${e.yellow_right_indicator ? '<span class="tag death">yellow_right</span>' : ''}</strong>
+            <button data-del="${i}">Delete</button>
+          </div>
+          <div class="row">
+            <label class="muted">Killer</label>
+            <select data-k="${i}">${agentOptions(e.killer_agent)}</select>
+            <label class="muted">Victim</label>
+            <select data-v="${i}">${agentOptions(e.victim_agent)}</select>
+          </div>
+          <div class="row">
+            <label class="muted">is_my_death</label>
+            <select data-d="${i}">
+              <option value="true" ${deathVal === 'true' ? 'selected' : ''}>true</option>
+              <option value="false" ${deathVal === 'false' ? 'selected' : ''}>false</option>
+              <option value="unknown" ${deathVal === 'unknown' ? 'selected' : ''}>unknown</option>
+            </select>
+            <label class="muted"><input type="checkbox" data-o="${i}" ${e.occluded ? 'checked' : ''}/> occluded</label>
+            <label class="muted"><input type="checkbox" data-r="${i}" ${e.readable !== false ? 'checked' : ''}/> readable</label>
+          </div>
+        `;
+        div.querySelector(`[data-k="${i}"]`).onchange = ev => { e.killer_agent = ev.target.value; };
+        div.querySelector(`[data-v="${i}"]`).onchange = ev => { e.victim_agent = ev.target.value; };
+        div.querySelector(`[data-d="${i}"]`).onchange = ev => {
+          e.is_my_death = ev.target.value === 'true' ? true : (ev.target.value === 'false' ? false : null);
+          drawCurrent();
+        };
+        div.querySelector(`[data-o="${i}"]`).onchange = ev => { e.occluded = ev.target.checked; };
+        div.querySelector(`[data-r="${i}"]`).onchange = ev => { e.readable = ev.target.checked; };
+        div.querySelector(`[data-del="${i}"]`).onclick = () => { item.entries.splice(i, 1); drawCurrent(); };
+        listEl.appendChild(div);
+      });
+    }
+
+    document.getElementById('annFile').onchange = async ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      dataset = JSON.parse(await f.text());
+      idx = 0;
+      drawCurrent();
+    };
+    document.getElementById('imgFiles').onchange = ev => {
+      imageMap = new Map();
+      for (const f of ev.target.files) imageMap.set(f.name, f);
+      drawCurrent();
+    };
+    document.getElementById('prevBtn').onclick = () => { if (dataset && idx > 0) { idx--; drawCurrent(); } };
+    document.getElementById('nextBtn').onclick = () => { if (dataset && idx < dataset.images.length - 1) { idx++; drawCurrent(); } };
+    document.getElementById('markVerifiedBtn').onclick = () => {
+      if (!dataset) return;
+      dataset.images[idx].review_status = 'verified';
+      drawCurrent();
+    };
+    document.getElementById('addEntryBtn').onclick = () => {
+      if (!dataset) return;
+      dataset.images[idx].entries.push({
+        entry_bbox: [1880, 110, 620, 42],
+        killer_portrait_bbox: [1890, 110, 76, 42],
+        victim_portrait_bbox: [2424, 110, 76, 42],
+        killer_agent: 'unknown',
+        victim_agent: 'unknown',
+        yellow_right_indicator: false,
+        yellow_left_indicator: false,
+        is_my_death: null,
+        is_my_kill: null,
+        readable: true,
+        occluded: false,
+        confidence: 0
+      });
+      drawCurrent();
+    };
+    document.getElementById('exportBtn').onclick = () => {
+      if (!dataset) return;
+      dataset.status = 'manually_reviewed';
+      const blob = new Blob([JSON.stringify(dataset, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'annotations_verified.json';
+      a.click();
+    };
+  </script>
+</body>
+</html>

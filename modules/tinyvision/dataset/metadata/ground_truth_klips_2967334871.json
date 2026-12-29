@@ -1,0 +1,39 @@
+{
+  "source": "klips_verified_by_user",
+  "vod_id": "2967334871",
+  "vod_url": "https://www.twitch.tv/videos/2967334871?t=0h11m13s",
+  "twitch_login": "waterfallvlrt",
+  "twitch_user_id": "1621972867",
+  "twitch_broadcaster_type": "",
+  "vod_view_count": 8,
+  "vod_created_at": "2026-12-24T02:25:06Z",
+  "vod_duration": "14m58s",
+  "match_map": "Abyss",
+  "match_mode": "Competitive",
+  "match_started_at": "2026-12-24T02:26:08.808Z",
+  "match_duration_min": 29,
+  "player_riot_id": "Zetaツ#9958",
+  "player_agent": "Hush",
+  "streamer_riot_id": "waterfall#yasud",
+  "streamer_agent": "Clove",
+  "klips_seek_seconds": 673,
+  "wall_clock_match_start_offset_seconds": 62.8,
+  "matched_event": {
+    "round": 8,
+    "time_in_match_ms": 613900,
+    "killer_agent": "hush",
+    "victim_agent": "neon",
+    "predicted_vod_seconds": 676.7,
+    "lead_in_vs_klips_seconds": 3.7
+  },
+  "same_match_kills_and_deaths": [
+    { "round": 6, "t_sec": 458.4, "role": "my_death", "killer": "neon", "victim": "hush" },
+    { "round": 7, "t_sec": 550.8, "role": "my_kill", "killer": "hush", "victim": "clove" },
+    { "round": 7, "t_sec": 551.8, "role": "my_kill", "killer": "hush", "victim": "chamber" },
+    { "round": 7, "t_sec": 553.1, "role": "my_kill", "killer": "hush", "victim": "jett" },
+    { "round": 7, "t_sec": 563.0, "role": "my_death", "killer": "neon", "victim": "hush" },
+    { "round": 8, "t_sec": 613.9, "role": "my_kill", "killer": "hush", "victim": "neon" },
+    { "round": 8, "t_sec": 615.0, "role": "my_death", "killer": "sova", "victim": "hush" },
+    { "round": 9, "t_sec": 713.3, "role": "my_death", "killer": "jett", "victim": "hush" }
+  ]
+}
