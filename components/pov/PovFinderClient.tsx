@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AppHeader, { applyTheme } from "@/components/AppHeader";
 import { AgentPortrait, MapThumb } from "@/components/ValorantMedia";
 import { useValorantContent } from "@/hooks/useValorantContent";
@@ -14,6 +14,18 @@ import type {
 } from "@/lib/pov/types";
 import { formatRiotId, parseRiotId, REGIONS } from "@/lib/riot-id";
 import TwitchVodPlayer from "./TwitchVodPlayer";
+
+type SearchJob = {
+  playerKey: string;
+  status: "idle" | "running" | "completed" | "error";
+  phase: string;
+  checked: number;
+  total: number;
+  newVodsFound: number;
+  startedAt: number;
+  finishedAt: number | null;
+  error: string | null;
+};
 
 type MatchVideoCard = {
   matchId: string;
@@ -32,11 +44,11 @@ export default function PovFinderClient() {
   const [theme, setTheme] = useState<ThemeId>("crimson");
   const [riotIdInput, setRiotIdInput] = useState("");
   const [region, setRegion] = useState("eu");
+  const [readyIdentity, setReadyIdentity] = useState(false);
 
   const [groups, setGroups] = useState<MatchGroup[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
-  const [statusText, setStatusText] = useState<string | null>(null);
+  const [job, setJob] = useState<SearchJob | null>(null);
+  const [loadedCache, setLoadedCache] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
@@ -44,6 +56,17 @@ export default function PovFinderClient() {
   const [activePerspective, setActivePerspective] = useState<KillPerspectiveMapping | null>(null);
   const [leadInSeconds, setLeadInSeconds] = useState(5);
   const [seekNonce, setSeekNonce] = useState(0);
+
+  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollRef = useRef<(name: string, tag: string, reg: string) => Promise<void>>(async () => {});
+  const isRunning = job?.status === "running";
+
+  const clearPoll = () => {
+    if (pollTimerRef.current) {
+      clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  };
 
   // Auto-fill theme + Riot ID from localStorage, falling back to /api/config
   useEffect(() => {
@@ -69,7 +92,9 @@ export default function PovFinderClient() {
       } catch {
         // ignore storage errors
       }
-      if (!filled) {
+      if (filled) {
+        setReadyIdentity(true);
+      } else {
         fetch("/api/config")
           .then((r) => r.json())
           .then((cfg: { riotName?: string; riotTag?: string; riotRegion?: string }) => {
@@ -78,12 +103,16 @@ export default function PovFinderClient() {
               setRiotIdInput(formatRiotId(cfg.riotName, cfg.riotTag));
             }
             if (cfg.riotRegion) setRegion(cfg.riotRegion);
+            setReadyIdentity(true);
           })
-          .catch(() => {});
+          .catch(() => {
+            if (!cancelled) setReadyIdentity(true);
+          });
       }
     });
     return () => {
       cancelled = true;
+      clearPoll();
     };
   }, []);
 
@@ -98,6 +127,7 @@ export default function PovFinderClient() {
         });
         const json = (await res.json()) as { ok: boolean; detail?: MatchDetailView };
         if (!json.ok || !json.detail) return null;
+        if (!json.detail.perspectives.length) return null;
 
         const cards: MatchVideoCard[] = [];
         for (const kill of json.detail.kills) {
@@ -105,8 +135,7 @@ export default function PovFinderClient() {
             cards.push({ matchId: match.matchId, kill, perspective });
           }
         }
-        // Fallback: if VODs are linked even before kill timestamps mapped, skip empty cards
-        if (!cards.length && !json.detail.perspectives.length) return null;
+        if (!cards.length) return null;
         return { match, detail: json.detail, cards };
       }),
     );
@@ -114,89 +143,110 @@ export default function PovFinderClient() {
     return results.filter((g): g is MatchGroup => g !== null);
   }, []);
 
+  const pollStatus = useCallback(
+    async (name: string, tag: string, reg: string) => {
+      try {
+        const params = new URLSearchParams({ name, tag, region: reg });
+        const res = await fetch(`/api/pov/search?${params.toString()}`, { cache: "no-store" });
+        const json = (await res.json()) as {
+          ok: boolean;
+          job?: SearchJob | null;
+          matches?: MatchLibraryItem[];
+          defaultLeadInSeconds?: number;
+          error?: string;
+        };
+        if (!json.ok) {
+          setError(json.error || "Could not load cached results.");
+          return;
+        }
+        if (typeof json.defaultLeadInSeconds === "number") {
+          setLeadInSeconds(json.defaultLeadInSeconds);
+        }
+        if (json.job !== undefined) {
+          setJob(json.job);
+        }
+        if (json.job?.status === "error" && json.job.error) {
+          setError(json.job.error);
+        }
+        const built = await buildGroups(json.matches ?? []);
+        setGroups(built);
+        setLoadedCache(true);
+
+        if (json.job?.status === "running") {
+          clearPoll();
+          pollTimerRef.current = setTimeout(() => {
+            void pollRef.current(name, tag, reg);
+          }, 2000);
+        }
+      } catch {
+        // Keep current cached view if a transient poll fails
+      }
+    },
+    [buildGroups],
+  );
+
+  useEffect(() => {
+    pollRef.current = pollStatus;
+  }, [pollStatus]);
+
+  // Immediately load cached results + resume polling if a backend search is already running
+  useEffect(() => {
+    if (!readyIdentity) return;
+    const parsed = parseRiotId(riotIdInput);
+    if (!parsed.name || !parsed.tag) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void pollStatus(parsed.name, parsed.tag, region);
+    });
+    return () => {
+      cancelled = true;
+      clearPoll();
+    };
+    // Only auto-load once identity is ready on mount / region change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readyIdentity]);
+
   const handleSearch = useCallback(async () => {
+    if (isRunning) return;
     const parsed = parseRiotId(riotIdInput);
     if (!parsed.name || !parsed.tag) {
       setError("Enter a Riot ID as Name#Tag.");
       return;
     }
 
-    setSearching(true);
-    setHasSearched(true);
     setError(null);
-    setStatusText("Syncing recent matches…");
-
     try {
-      const params = new URLSearchParams({
-        name: parsed.name,
-        tag: parsed.tag,
-        region,
-        sync: "1",
+      const res = await fetch("/api/pov/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: parsed.name, tag: parsed.tag, region }),
       });
-      const res = await fetch(`/api/pov/matches?${params.toString()}`, { cache: "no-store" });
       const json = (await res.json()) as {
         ok: boolean;
+        started?: boolean;
+        job?: SearchJob;
         matches?: MatchLibraryItem[];
         error?: string;
-        defaultLeadInSeconds?: number;
       };
-
       if (!json.ok) {
-        setError(json.error || "Failed to load matches.");
-        setStatusText(null);
+        setError(json.error || "Search failed.");
         return;
       }
-
-      if (typeof json.defaultLeadInSeconds === "number") {
-        setLeadInSeconds(json.defaultLeadInSeconds);
-      }
-
-      const list = json.matches ?? [];
-      // Only search matches that have NOT been searched yet
-      const unsearched = list.filter((m) => m.discoveryStatus === "pending");
-      if (unsearched.length > 0) {
-        for (let i = 0; i < unsearched.length; i += 1) {
-          const m = unsearched[i];
-          setStatusText(`Checking ${m.map} (${i + 1}/${unsearched.length})…`);
-          await fetch(`/api/pov/matches/${encodeURIComponent(m.matchId)}/discover`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ leadInSeconds }),
-          }).catch(() => {});
-        }
-      }
-
-      // Reload library counts after searching new matches
-      const freshParams = new URLSearchParams({
-        name: parsed.name,
-        tag: parsed.tag,
-        region,
-      });
-      const freshRes = await fetch(`/api/pov/matches?${freshParams.toString()}`, {
-        cache: "no-store",
-      });
-      const freshJson = (await freshRes.json()) as {
-        ok: boolean;
-        matches?: MatchLibraryItem[];
-      };
-      const finalList = freshJson.matches ?? list;
-      const built = await buildGroups(finalList);
+      if (json.job) setJob(json.job);
+      const built = await buildGroups(json.matches ?? []);
       setGroups(built);
+      setLoadedCache(true);
 
-      setStatusText(
-        built.length > 0
-          ? null
-          : unsearched.length > 0
-            ? `Checked ${unsearched.length} new match(es). No videos found.`
-            : "All recent matches already checked. No videos found.",
-      );
+      if (json.job?.status === "running") {
+        clearPoll();
+        pollTimerRef.current = setTimeout(() => {
+          void pollStatus(parsed.name, parsed.tag, region);
+        }, 1500);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Search failed.");
-      setStatusText(null);
-    } finally {
-      setSearching(false);
     }
-  }, [riotIdInput, region, leadInSeconds, buildGroups]);
+  }, [isRunning, riotIdInput, region, buildGroups, pollStatus]);
 
   const activeGroup = useMemo(
     () => groups.find((g) => g.match.matchId === activeMatchId) ?? null,
@@ -262,18 +312,18 @@ export default function PovFinderClient() {
             </select>
             <button
               type="submit"
-              disabled={searching}
+              disabled={isRunning}
               className="btn-primary rounded-xl px-6 py-2.5 text-sm"
             >
-              {searching ? "Searching…" : "Search"}
+              {isRunning ? "Searching…" : "Search"}
             </button>
           </form>
 
           {error && (
             <p className="mt-3 text-xs text-[var(--bad)]">{error}</p>
           )}
-          {statusText && !error && (
-            <p className="mt-3 text-xs text-[var(--muted)]">{statusText}</p>
+          {job?.phase && !error && (
+            <p className="mt-3 text-xs text-[var(--muted)]">{job.phase}</p>
           )}
         </section>
 
@@ -328,7 +378,7 @@ export default function PovFinderClient() {
           </section>
         )}
 
-        {/* Map-Grouped Video Grid — ONLY shows matches that have videos */}
+        {/* Map-Grouped Video Grid — ONLY shows matches with verified/available videos */}
         {groups.length > 0 ? (
           <div className="space-y-8">
             {groups.map((group) => {
@@ -419,7 +469,7 @@ export default function PovFinderClient() {
               );
             })}
           </div>
-        ) : hasSearched && !searching && !error ? (
+        ) : loadedCache && !isRunning && !error ? (
           <div className="glass rounded-2xl p-8 text-center text-sm text-[var(--muted)]">
             No videos found yet.
           </div>
