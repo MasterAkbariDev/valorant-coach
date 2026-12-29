@@ -10,6 +10,7 @@ import {
   getMatchVodLinkById,
   getSyncAnchorsForLink,
   insertSyncAnchor,
+  listLiveSnapshotCandidatesForMatch,
   updateMatchDiscoveryStatus,
   updateVodAvailability,
   upsertKillEvents,
@@ -17,6 +18,7 @@ import {
   upsertMatchParticipants,
   upsertMatchVodLink,
   upsertPovMatch,
+  upsertTwitchChannel,
   upsertTwitchVod,
 } from "./repository";
 import {
@@ -217,13 +219,17 @@ export type DiscoverMatchResult = {
   matchId: string;
   status: DiscoveryStatus;
   linkedChannelsChecked: number;
+  liveSnapshotCandidates: number;
   vodsMatched: number;
   mappedKills: number;
   warnings: string[];
 };
 
+const normId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
 /**
- * Discovers relevant Twitch VODs for a match from known/linked participant channels.
+ * Discovers relevant Twitch VODs for a match from known/linked participant channels
+ * AND checks indexed live VALORANT streamers (`pov_live_snapshots`) overlapping the match window.
  * Prioritizes opposing team players first.
  * Never fabricates Twitch logins from Riot IDs.
  */
@@ -242,6 +248,7 @@ export async function discoverVodsForMatch(
       matchId,
       status: "error",
       linkedChannelsChecked: 0,
+      liveSnapshotCandidates: 0,
       vodsMatched: 0,
       mappedKills: 0,
       warnings: ["Match not found in Community POV library."],
@@ -258,6 +265,7 @@ export async function discoverVodsForMatch(
       matchId,
       status: "partial",
       linkedChannelsChecked: 0,
+      liveSnapshotCandidates: 0,
       vodsMatched: 0,
       mappedKills: 0,
       warnings: [
@@ -291,16 +299,79 @@ export async function discoverVodsForMatch(
       return bOpp - aOpp;
     });
 
-    if (!sortedLinks.length) {
+    // Cross-reference indexed live VALORANT streamers whose stream overlapped this match window.
+    // Only checks Twitch VODs for exact normalized login matches here (never invents logins);
+    // unrelated Riot IDs (like Shotti#000 -> scttino) require TinyVision visual verification.
+    const liveCandidates = listLiveSnapshotCandidatesForMatch(
+      match.startedAtMs,
+      match.durationMs,
+      db,
+    );
+    const linkedUserIds = new Set(sortedLinks.map((l) => l.channel.twitchUserId));
+    const snapshotMatches: Array<{
+      puuid: string;
+      twitchUserId: string;
+      login: string;
+      displayName: string;
+      source: "metadata_match";
+    }> = [];
+
+    if (liveCandidates.length > 0) {
+      const orderedParticipants = [...detail.participants]
+        .filter((p) => !p.isMe)
+        .sort((a, b) => (b.isOpponent ? 1 : 0) - (a.isOpponent ? 1 : 0));
+
+      for (const participant of orderedParticipants) {
+        const nameNorm = normId(participant.riotName);
+        if (nameNorm.length < 4) continue;
+        const hit = liveCandidates.find(
+          (c) => !linkedUserIds.has(c.twitchUserId) && normId(c.userLogin) === nameNorm,
+        );
+        if (hit) {
+          linkedUserIds.add(hit.twitchUserId);
+          snapshotMatches.push({
+            puuid: participant.puuid,
+            twitchUserId: hit.twitchUserId,
+            login: hit.userLogin,
+            displayName: hit.userName,
+            source: "metadata_match",
+          });
+        }
+      }
+    }
+
+    const targets = [
+      ...sortedLinks.map((l) => ({
+        puuid: l.puuid,
+        twitchUserId: l.channel.twitchUserId,
+        displayName: l.channel.displayName,
+        login: l.channel.login,
+        source: l.source,
+        needsChannelUpsert: false,
+      })),
+      ...snapshotMatches.map((m) => ({
+        puuid: m.puuid,
+        twitchUserId: m.twitchUserId,
+        displayName: m.displayName,
+        login: m.login,
+        source: m.source,
+        needsChannelUpsert: true,
+      })),
+    ];
+
+    if (!targets.length) {
       updateMatchDiscoveryStatus(matchId, "no_vods", null, db);
       return {
         matchId,
         status: "no_vods",
         linkedChannelsChecked: 0,
+        liveSnapshotCandidates: liveCandidates.length,
         vodsMatched: 0,
         mappedKills: 0,
         warnings: [
-          "No Twitch channels are linked to participants in this match yet. Link a player's Twitch channel manually to discover their VODs.",
+          liveCandidates.length > 0
+            ? `Indexed ${liveCandidates.length} live streamer(s) overlapping this match window, with no linked or login-matched VODs yet.`
+            : "No Twitch channels are linked to participants in this match yet.",
         ],
       };
     }
@@ -310,18 +381,34 @@ export async function discoverVodsForMatch(
     let hadChannelError = false;
     const now = Date.now();
 
-    for (const entry of sortedLinks) {
+    const killWindowEvents = confirmedKills.map((k) => ({
+      role: "my_kill" as const,
+      roundNumber: k.roundNumber,
+      timeInRoundMs: k.timeInRoundMs,
+      timeInMatchMs: k.timeInMatchMs,
+    }));
+
+    for (const entry of targets) {
       const participant = participantMap.get(entry.puuid);
       if (!participant) continue;
 
       try {
-        const vods = await twitch.getArchiveVodsForUser(entry.channel.twitchUserId, { first: 25 });
-        const killWindowEvents = confirmedKills.map((k) => ({
-          role: "my_kill" as const,
-          roundNumber: k.roundNumber,
-          timeInRoundMs: k.timeInRoundMs,
-          timeInMatchMs: k.timeInMatchMs,
-        }));
+        if (entry.needsChannelUpsert) {
+          upsertTwitchChannel(
+            {
+              twitchUserId: entry.twitchUserId,
+              login: entry.login,
+              displayName: entry.displayName,
+              profileImageUrl: null,
+              broadcasterType: "",
+              lastFetchedAt: now,
+              createdAt: now,
+            },
+            db,
+          );
+        }
+
+        const vods = await twitch.getArchiveVodsForUser(entry.twitchUserId, { first: 25 });
         // Rank VODs by kill-window overlap (accepts short clipped VODs covering >= 1 kill!)
         const rankedVods = vods
           .map((vod) => {
@@ -343,7 +430,7 @@ export async function discoverVodsForMatch(
             {
               matchId,
               vodId: vod.vodId,
-              twitchUserId: entry.channel.twitchUserId,
+              twitchUserId: entry.twitchUserId,
               participantPuuid: participant.puuid,
               isOpponent: participant.isOpponent,
               discoverySource: entry.source,
@@ -352,7 +439,9 @@ export async function discoverVodsForMatch(
               offsetMs: null,
               driftRate: 1,
               syncMethod: kw.coverage === "partial" ? "kill_window_partial" : "kill_window_full",
-              syncNotes: null,
+              syncNotes: entry.needsChannelUpsert
+                ? "Candidate matched via live VALORANT snapshot overlap (unverified login match)."
+                : null,
               createdAt: now,
               updatedAt: now,
             },
@@ -380,7 +469,7 @@ export async function discoverVodsForMatch(
           err instanceof TwitchApiError || err instanceof Error
             ? err.message
             : "Failed to fetch VODs";
-        warnings.push(`${entry.channel.displayName}: ${msg}`);
+        warnings.push(`${entry.displayName}: ${msg}`);
       }
     }
 
@@ -407,7 +496,8 @@ export async function discoverVodsForMatch(
     return {
       matchId,
       status,
-      linkedChannelsChecked: sortedLinks.length,
+      linkedChannelsChecked: targets.length,
+      liveSnapshotCandidates: liveCandidates.length,
       vodsMatched,
       mappedKills: totalMappedKills,
       warnings,
@@ -419,6 +509,7 @@ export async function discoverVodsForMatch(
       matchId,
       status: "error",
       linkedChannelsChecked: 0,
+      liveSnapshotCandidates: 0,
       vodsMatched: 0,
       mappedKills: 0,
       warnings: [message],

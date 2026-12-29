@@ -30,15 +30,16 @@
       "created_at": "2026-12-24T00:49:29Z",
       "duration": "2h15m10s",
       "views": 64,
-      "role": "enemy_or_teammate_unmatched_riot_id",
-      "riot_id_in_match": "likely Skai#ANSIA (Killjoy, Italian) — confirm visually",
+      "role": "enemy",
+      "riot_id_in_match": "Shotti#000",
+      "agent": "Skye",
       "map": "Sunset",
       "match_started_at": "2026-12-24T01:49:28.375Z",
       "clips": [
-        { "url": "https://www.twitch.tv/videos/2967259906?t=1h7m10s", "vod_seek_sec": 4030, "round": 5, "match_elapsed_sec": 451.8, "delta_sec": 21.2, "event": "my_kill_4k: jett -> killjoy/jett/clove/raze" },
-        { "url": "https://www.twitch.tv/videos/2967259906?t=1h11m6s", "vod_seek_sec": 4266, "round": 7, "match_elapsed_sec": 647.5, "delta_sec": -19.1, "event": "my_death: raze -> jett" },
-        { "url": "https://www.twitch.tv/videos/2967259906?t=1h22m59s", "vod_seek_sec": 4979, "round": 15, "match_elapsed_sec": 1358.5, "delta_sec": -21.1, "event": "my_death: killjoy -> jett" },
-        { "url": "https://www.twitch.tv/videos/2967259906?t=1h31m0s", "vod_seek_sec": 5460, "round": 21, "match_elapsed_sec": 1885.5, "delta_sec": 24.9, "event": "my_kill: jett -> killjoy" }
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h7m10s", "vod_seek_sec": 4030, "round": 4, "match_elapsed_sec": 329.0, "event": "my_kill: jett -> skye" },
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h11m6s", "vod_seek_sec": 4266, "round": 6, "match_elapsed_sec": 565.2, "event": "my_kill: jett -> skye" },
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h22m59s", "vod_seek_sec": 4979, "round": 14, "match_elapsed_sec": 1278.0, "event": "my_kill: jett -> skye" },
+        { "url": "https://www.twitch.tv/videos/2967259906?t=1h31m0s", "vod_seek_sec": 5460, "round": 20, "match_elapsed_sec": 1759.7, "event": "my_kill: jett -> skye" }
       ]
     }
   ],

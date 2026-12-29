@@ -721,3 +721,59 @@ export function getMatchDetailView(
     twitchConfigured: options.twitchConfigured,
   };
 }
+
+export type LiveSnapshotCandidate = {
+  twitchUserId: string;
+  userLogin: string;
+  userName: string;
+  language: string | null;
+  title: string | null;
+  viewerCount: number;
+  streamStartedAtMs: number;
+  seenAtMs: number;
+};
+
+/**
+ * Lists distinct live VALORANT streamers from `pov_live_snapshots` whose stream
+ * overlapped the given match window. Used for discovering unlinked streamers
+ * (both large and small) without guessing Twitch logins from Riot IDs.
+ */
+export function listLiveSnapshotCandidatesForMatch(
+  matchStartMs: number,
+  matchDurationMs: number,
+  targetDb?: Database.Database,
+  options?: { padBeforeMs?: number; padAfterMs?: number; limit?: number },
+): LiveSnapshotCandidate[] {
+  if (!matchStartMs || matchStartMs <= 0) return [];
+  const db = getPovDb(targetDb);
+  const padBefore = options?.padBeforeMs ?? 10 * 60_000;
+  const padAfter = options?.padAfterMs ?? 5 * 60_000;
+  const matchEndMs = matchStartMs + Math.max(matchDurationMs, 30 * 60_000);
+  const limit = options?.limit ?? 5000;
+
+  const rows = db
+    .prepare(
+      `SELECT twitch_user_id, user_login, user_name, language, title,
+              MAX(viewer_count) AS viewer_count,
+              MIN(stream_started_at_ms) AS stream_started_at_ms,
+              MAX(seen_at_ms) AS seen_at_ms
+       FROM pov_live_snapshots
+       WHERE stream_started_at_ms <= ?
+         AND seen_at_ms >= ?
+       GROUP BY twitch_user_id
+       ORDER BY seen_at_ms DESC
+       LIMIT ?`,
+    )
+    .all(matchEndMs + padAfter, matchStartMs - padBefore, limit) as Record<string, unknown>[];
+
+  return rows.map((row) => ({
+    twitchUserId: String(row.twitch_user_id),
+    userLogin: String(row.user_login),
+    userName: String(row.user_name),
+    language: row.language ? String(row.language) : null,
+    title: row.title ? String(row.title) : null,
+    viewerCount: Number(row.viewer_count ?? 0),
+    streamStartedAtMs: Number(row.stream_started_at_ms ?? 0),
+    seenAtMs: Number(row.seen_at_ms ?? 0),
+  }));
+}

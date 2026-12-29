@@ -77,12 +77,13 @@ def build_opener(proxy_url: str) -> urllib.request.OpenerDirector:
     return urllib.request.build_opener()
 
 
-def read_json_gzip(opener: urllib.request.OpenerDirector, req: urllib.request.Request, timeout: int = 20) -> dict[str, Any]:
+def read_json_gzip(opener: urllib.request.OpenerDirector, req: urllib.request.Request, timeout: int = 20) -> tuple[dict[str, Any], int]:
     with opener.open(req, timeout=timeout) as resp:
         raw = resp.read()
+        wire_bytes = len(raw)
         if (resp.headers.get("Content-Encoding") or "").lower() == "gzip":
             raw = gzip.decompress(raw)
-        return json.loads(raw.decode("utf-8"))
+        return json.loads(raw.decode("utf-8")), wire_bytes
 
 
 def get_token(opener: urllib.request.OpenerDirector, cid: str, csec: str) -> str:
@@ -94,10 +95,11 @@ def get_token(opener: urllib.request.OpenerDirector, cid: str, csec: str) -> str
         headers={"Accept-Encoding": "gzip"},
         method="POST",
     )
-    return read_json_gzip(opener, req, timeout=15)["access_token"]
+    data, _ = read_json_gzip(opener, req, timeout=15)
+    return data["access_token"]
 
 
-def snapshot_once(pages: int = 3, language: str | None = None) -> int:
+def snapshot_once(pages: int = 3, language: str | None = None, languages: str | None = None) -> int:
     env = load_env()
     cid = env.get("TWITCH_CLIENT_ID", "")
     csec = env.get("TWITCH_CLIENT_SECRET", "")
@@ -112,80 +114,112 @@ def snapshot_once(pages: int = 3, language: str | None = None) -> int:
     ensure_table(conn)
 
     now_ms = int(time.time() * 1000)
-    cursor: str | None = None
+    seen_ids: set[str] = set()
     saved = 0
+    total_wire_bytes = 0
 
-    for _ in range(max(1, min(10, pages))):
-        params: dict[str, Any] = {"game_id": VALORANT_GAME_ID, "first": 100}
-        if language:
-            params["language"] = language
-        if cursor:
-            params["after"] = cursor
-        q = urllib.parse.urlencode(params)
-        req = urllib.request.Request(
-            f"https://api.twitch.tv/helix/streams?{q}",
-            headers={
-                "Client-Id": cid,
-                "Authorization": f"Bearer {token}",
-                "Accept-Encoding": "gzip",
-            },
-        )
-        page = read_json_gzip(opener, req, timeout=20)
-        rows = page.get("data", [])
-        if not rows:
-            break
+    if languages:
+        # "all" fetches the global top list; ISO codes fetch per-language top lists so small EU streamers are captured too
+        buckets: list[str | None] = [
+            None if tok.strip().lower() in ("", "all", "*") else tok.strip().lower()
+            for tok in languages.split(",")
+        ]
+    else:
+        buckets = [language]
 
-        for s in rows:
-            started_iso = s.get("started_at", "")
-            started_ms = (
-                int(datetime.fromisoformat(started_iso.replace("Z", "+00:00")).timestamp() * 1000)
-                if started_iso
-                else now_ms
+    max_pages = max(1, min(10, pages))
+    for lang in buckets:
+        cursor: str | None = None
+        bucket_pages = max_pages if lang is None else max(1, min(3, max_pages))
+        for _ in range(bucket_pages):
+            params: dict[str, Any] = {"game_id": VALORANT_GAME_ID, "first": 100}
+            if lang:
+                params["language"] = lang
+            if cursor:
+                params["after"] = cursor
+            q = urllib.parse.urlencode(params)
+            req = urllib.request.Request(
+                f"https://api.twitch.tv/helix/streams?{q}",
+                headers={
+                    "Client-Id": cid,
+                    "Authorization": f"Bearer {token}",
+                    "Accept-Encoding": "gzip",
+                },
             )
-            conn.execute(
-                """
-                INSERT INTO pov_live_snapshots (
-                  twitch_user_id, user_login, user_name, stream_id, game_id,
-                  language, title, viewer_count, stream_started_at_ms, seen_at_ms
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(stream_id, twitch_user_id) DO UPDATE SET
-                  viewer_count = excluded.viewer_count,
-                  title = excluded.title,
-                  seen_at_ms = excluded.seen_at_ms
-                """,
-                (
-                    s.get("user_id", ""),
-                    s.get("user_login", ""),
-                    s.get("user_name", ""),
-                    s.get("id", ""),
-                    VALORANT_GAME_ID,
-                    s.get("language"),
-                    s.get("title"),
-                    int(s.get("viewer_count") or 0),
-                    started_ms,
-                    now_ms,
-                ),
-            )
-            saved += 1
+            page, wire_bytes = read_json_gzip(opener, req, timeout=20)
+            total_wire_bytes += wire_bytes
+            rows = page.get("data", [])
+            if not rows:
+                break
 
-        cursor = (page.get("pagination") or {}).get("cursor")
-        if not cursor:
-            break
+            for s in rows:
+                uid = s.get("user_id", "")
+                sid = s.get("id", "")
+                dedup_key = f"{sid}:{uid}"
+                if dedup_key in seen_ids:
+                    continue
+                seen_ids.add(dedup_key)
+
+                started_iso = s.get("started_at", "")
+                started_ms = (
+                    int(datetime.fromisoformat(started_iso.replace("Z", "+00:00")).timestamp() * 1000)
+                    if started_iso
+                    else now_ms
+                )
+                conn.execute(
+                    """
+                    INSERT INTO pov_live_snapshots (
+                      twitch_user_id, user_login, user_name, stream_id, game_id,
+                      language, title, viewer_count, stream_started_at_ms, seen_at_ms
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(stream_id, twitch_user_id) DO UPDATE SET
+                      viewer_count = excluded.viewer_count,
+                      title = excluded.title,
+                      seen_at_ms = excluded.seen_at_ms
+                    """,
+                    (
+                        uid,
+                        s.get("user_login", ""),
+                        s.get("user_name", ""),
+                        sid,
+                        VALORANT_GAME_ID,
+                        s.get("language"),
+                        s.get("title"),
+                        int(s.get("viewer_count") or 0),
+                        started_ms,
+                        now_ms,
+                    ),
+                )
+                saved += 1
+
+            cursor = (page.get("pagination") or {}).get("cursor")
+            if not cursor:
+                break
 
     conn.commit()
     total_rows = conn.execute("SELECT COUNT(*) FROM pov_live_snapshots").fetchone()[0]
+    distinct_users = conn.execute("SELECT COUNT(DISTINCT twitch_user_id) FROM pov_live_snapshots").fetchone()[0]
     conn.close()
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    print(f"[{stamp}] Indexed {saved} active VALORANT streams (total cached in coach.db: {total_rows})")
+    kb = total_wire_bytes / 1024.0
+    print(
+        f"[{stamp}] Indexed {saved} unique live VALORANT streams "
+        f"({kb:.1f} KB gzip; total rows: {total_rows}, distinct streamers: {distinct_users})"
+    )
     return saved
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pages", type=int, default=3, help="Pages of 100 live streams to fetch (1-10)")
-    parser.add_argument("--language", default=None, help="Optional ISO language filter (e.g. en, tr, de, fr)")
+    parser.add_argument("--language", default=None, help="Optional single ISO language filter (e.g. en, tr, de, fr)")
+    parser.add_argument(
+        "--languages",
+        default=None,
+        help="Comma-separated language buckets (e.g. all,en,de,fr,tr,es,it,ru,pl,pt,ar) for deeper small-streamer coverage",
+    )
     args = parser.parse_args()
-    snapshot_once(pages=args.pages, language=args.language)
+    snapshot_once(pages=args.pages, language=args.language, languages=args.languages)
 
 
 if __name__ == "__main__":
