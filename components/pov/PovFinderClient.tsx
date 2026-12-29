@@ -2,20 +2,30 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppHeader, { applyTheme } from "@/components/AppHeader";
+import { AgentPortrait, MapThumb } from "@/components/ValorantMedia";
 import { useValorantContent } from "@/hooks/useValorantContent";
 import { LAST_PLAYER_KEY, THEME_KEY, type ThemeId } from "@/lib/player-session";
-import { parseRiotId, REGIONS } from "@/lib/riot-id";
+import { msToClock } from "@/lib/pov/timestamps";
 import type {
   KillEventView,
   KillPerspectiveMapping,
   MatchDetailView,
   MatchLibraryItem,
-  MatchPerspectiveView,
 } from "@/lib/pov/types";
-import KillTimeline from "./KillTimeline";
-import MatchDetailsPanel from "./MatchDetailsPanel";
-import MatchLibrary from "./MatchLibrary";
+import { formatRiotId, parseRiotId, REGIONS } from "@/lib/riot-id";
 import TwitchVodPlayer from "./TwitchVodPlayer";
+
+type MatchVideoCard = {
+  matchId: string;
+  kill: KillEventView;
+  perspective: KillPerspectiveMapping;
+};
+
+type MatchGroup = {
+  match: MatchLibraryItem;
+  detail: MatchDetailView;
+  cards: MatchVideoCard[];
+};
 
 export default function PovFinderClient() {
   const content = useValorantContent();
@@ -23,25 +33,24 @@ export default function PovFinderClient() {
   const [riotIdInput, setRiotIdInput] = useState("");
   const [region, setRegion] = useState("eu");
 
-  const [matches, setMatches] = useState<MatchLibraryItem[]>([]);
-  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<MatchDetailView | null>(null);
+  const [groups, setGroups] = useState<MatchGroup[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [statusText, setStatusText] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
+  const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [selectedKillId, setSelectedKillId] = useState<number | null>(null);
   const [activePerspective, setActivePerspective] = useState<KillPerspectiveMapping | null>(null);
   const [leadInSeconds, setLeadInSeconds] = useState(5);
   const [seekNonce, setSeekNonce] = useState(0);
 
-  const [twitchConfigured, setTwitchConfigured] = useState(true);
-  const [loadingMatches, setLoadingMatches] = useState(false);
-  const [discovering, setDiscovering] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
+  // Auto-fill theme + Riot ID from localStorage, falling back to /api/config
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      let filled = false;
       try {
         const savedTheme = localStorage.getItem(THEME_KEY) as ThemeId | null;
         if (savedTheme) {
@@ -51,11 +60,26 @@ export default function PovFinderClient() {
         const savedPlayer = localStorage.getItem(LAST_PLAYER_KEY);
         if (savedPlayer) {
           const parsed = JSON.parse(savedPlayer) as { riotId?: string; region?: string };
-          if (parsed.riotId) setRiotIdInput(parsed.riotId);
+          if (parsed.riotId) {
+            setRiotIdInput(parsed.riotId);
+            filled = true;
+          }
           if (parsed.region) setRegion(parsed.region);
         }
       } catch {
-        // ignore storage failures
+        // ignore storage errors
+      }
+      if (!filled) {
+        fetch("/api/config")
+          .then((r) => r.json())
+          .then((cfg: { riotName?: string; riotTag?: string; riotRegion?: string }) => {
+            if (cancelled) return;
+            if (cfg.riotName && cfg.riotTag) {
+              setRiotIdInput(formatRiotId(cfg.riotName, cfg.riotTag));
+            }
+            if (cfg.riotRegion) setRegion(cfg.riotRegion);
+          })
+          .catch(() => {});
       }
     });
     return () => {
@@ -63,247 +87,143 @@ export default function PovFinderClient() {
     };
   }, []);
 
-  const loadMatchDetail = useCallback(async (matchId: string) => {
-    setError(null);
-    const res = await fetch(`/api/pov/matches/${encodeURIComponent(matchId)}`, {
-      cache: "no-store",
-    });
-    const json = (await res.json()) as {
-      ok: boolean;
-      detail?: MatchDetailView;
-      error?: string;
-    };
-    if (!json.ok || !json.detail) {
-      setError(json.error || "Could not load match details.");
-      return;
-    }
-    setDetail(json.detail);
-    setTwitchConfigured(json.detail.twitchConfigured);
-    setLeadInSeconds(json.detail.defaultLeadInSeconds || 5);
+  const buildGroups = useCallback(async (list: MatchLibraryItem[]): Promise<MatchGroup[]> => {
+    const withVideos = list.filter((m) => m.perspectivesCount > 0);
+    if (!withVideos.length) return [];
 
-    const firstPlayable = json.detail.kills.find((k) => k.perspectives.length > 0) ?? json.detail.kills[0] ?? null;
-    if (firstPlayable) {
-      setSelectedKillId(firstPlayable.id ?? null);
-      setActivePerspective(firstPlayable.perspectives[0] ?? null);
-    } else {
-      setSelectedKillId(null);
-      setActivePerspective(null);
-    }
+    const results = await Promise.all(
+      withVideos.map(async (match) => {
+        const res = await fetch(`/api/pov/matches/${encodeURIComponent(match.matchId)}`, {
+          cache: "no-store",
+        });
+        const json = (await res.json()) as { ok: boolean; detail?: MatchDetailView };
+        if (!json.ok || !json.detail) return null;
+
+        const cards: MatchVideoCard[] = [];
+        for (const kill of json.detail.kills) {
+          for (const perspective of kill.perspectives) {
+            cards.push({ matchId: match.matchId, kill, perspective });
+          }
+        }
+        // Fallback: if VODs are linked even before kill timestamps mapped, skip empty cards
+        if (!cards.length && !json.detail.perspectives.length) return null;
+        return { match, detail: json.detail, cards };
+      }),
+    );
+
+    return results.filter((g): g is MatchGroup => g !== null);
   }, []);
 
-  const loadLibrary = useCallback(
-    async (sync: boolean) => {
-      const parsed = parseRiotId(riotIdInput);
-      if (!parsed.name || !parsed.tag) {
-        setError("Enter a Riot ID as Name#Tag, for example TenZ#NA1.");
+  const handleSearch = useCallback(async () => {
+    const parsed = parseRiotId(riotIdInput);
+    if (!parsed.name || !parsed.tag) {
+      setError("Enter a Riot ID as Name#Tag.");
+      return;
+    }
+
+    setSearching(true);
+    setHasSearched(true);
+    setError(null);
+    setStatusText("Syncing recent matches…");
+
+    try {
+      const params = new URLSearchParams({
+        name: parsed.name,
+        tag: parsed.tag,
+        region,
+        sync: "1",
+      });
+      const res = await fetch(`/api/pov/matches?${params.toString()}`, { cache: "no-store" });
+      const json = (await res.json()) as {
+        ok: boolean;
+        matches?: MatchLibraryItem[];
+        error?: string;
+        defaultLeadInSeconds?: number;
+      };
+
+      if (!json.ok) {
+        setError(json.error || "Failed to load matches.");
+        setStatusText(null);
         return;
       }
-      setLoadingMatches(true);
-      setError(null);
-      setMessage(null);
-      try {
-        const params = new URLSearchParams({
-          name: parsed.name,
-          tag: parsed.tag,
-          region,
-        });
-        if (sync) params.set("sync", "1");
 
-        const res = await fetch(`/api/pov/matches?${params.toString()}`, { cache: "no-store" });
-        const json = (await res.json()) as {
-          ok: boolean;
-          matches?: MatchLibraryItem[];
-          warnings?: string[];
-          error?: string;
-          twitchConfigured?: boolean;
-          defaultLeadInSeconds?: number;
-        };
-
-        if (!json.ok) {
-          setError(json.error || "Failed to load matches.");
-          return;
-        }
-
-        const list = json.matches ?? [];
-        setMatches(list);
-        if (typeof json.twitchConfigured === "boolean") {
-          setTwitchConfigured(json.twitchConfigured);
-        }
-        if (typeof json.defaultLeadInSeconds === "number") {
-          setLeadInSeconds(json.defaultLeadInSeconds);
-        }
-        if (json.warnings?.length) {
-          setMessage(json.warnings.join(" "));
-        }
-        if (list.length > 0) {
-          const targetId = selectedMatchId && list.some((m) => m.matchId === selectedMatchId)
-            ? selectedMatchId
-            : list[0].matchId;
-          setSelectedMatchId(targetId);
-          await loadMatchDetail(targetId);
-        } else {
-          setSelectedMatchId(null);
-          setDetail(null);
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load matches.");
-      } finally {
-        setLoadingMatches(false);
+      if (typeof json.defaultLeadInSeconds === "number") {
+        setLeadInSeconds(json.defaultLeadInSeconds);
       }
-    },
-    [riotIdInput, region, selectedMatchId, loadMatchDetail],
+
+      const list = json.matches ?? [];
+      // Only search matches that have NOT been searched yet
+      const unsearched = list.filter((m) => m.discoveryStatus === "pending");
+      if (unsearched.length > 0) {
+        for (let i = 0; i < unsearched.length; i += 1) {
+          const m = unsearched[i];
+          setStatusText(`Checking ${m.map} (${i + 1}/${unsearched.length})…`);
+          await fetch(`/api/pov/matches/${encodeURIComponent(m.matchId)}/discover`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ leadInSeconds }),
+          }).catch(() => {});
+        }
+      }
+
+      // Reload library counts after searching new matches
+      const freshParams = new URLSearchParams({
+        name: parsed.name,
+        tag: parsed.tag,
+        region,
+      });
+      const freshRes = await fetch(`/api/pov/matches?${freshParams.toString()}`, {
+        cache: "no-store",
+      });
+      const freshJson = (await freshRes.json()) as {
+        ok: boolean;
+        matches?: MatchLibraryItem[];
+      };
+      const finalList = freshJson.matches ?? list;
+      const built = await buildGroups(finalList);
+      setGroups(built);
+
+      setStatusText(
+        built.length > 0
+          ? null
+          : unsearched.length > 0
+            ? `Checked ${unsearched.length} new match(es). No videos found.`
+            : "All recent matches already checked. No videos found.",
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Search failed.");
+      setStatusText(null);
+    } finally {
+      setSearching(false);
+    }
+  }, [riotIdInput, region, leadInSeconds, buildGroups]);
+
+  const activeGroup = useMemo(
+    () => groups.find((g) => g.match.matchId === activeMatchId) ?? null,
+    [groups, activeMatchId],
   );
 
   const selectedKill = useMemo(
-    () => detail?.kills.find((k) => k.id === selectedKillId) ?? null,
-    [detail, selectedKillId],
+    () => activeGroup?.detail.kills.find((k) => k.id === selectedKillId) ?? null,
+    [activeGroup, selectedKillId],
   );
 
   const playableKills = useMemo(
-    () => detail?.kills.filter((k) => k.perspectives.length > 0) ?? [],
-    [detail],
+    () => activeGroup?.detail.kills.filter((k) => k.perspectives.length > 0) ?? [],
+    [activeGroup],
   );
-
   const playableIndex = playableKills.findIndex((k) => k.id === selectedKillId);
 
-  function handleSelectKill(kill: KillEventView) {
-    setSelectedKillId(kill.id ?? null);
-    if (kill.perspectives.length > 0) {
-      const keepSameChannel = activePerspective
-        ? kill.perspectives.find((p) => p.matchVodLinkId === activePerspective.matchVodLinkId)
-        : undefined;
-      setActivePerspective(keepSameChannel ?? kill.perspectives[0]);
-      setSeekNonce((n) => n + 1);
-    } else {
-      setActivePerspective(null);
-    }
-  }
-
-  function handleSelectPerspectiveFromDetails(perspective: MatchPerspectiveView) {
-    if (!detail) return;
-    const matchKill = detail.kills.find((k) =>
-      k.perspectives.some((m) => m.matchVodLinkId === perspective.link.id),
-    );
-    if (!matchKill) {
-      setMessage("No confirmed kill events are mapped to that VOD yet.");
-      return;
-    }
-    const mapping = matchKill.perspectives.find(
-      (m) => m.matchVodLinkId === perspective.link.id,
-    );
-    if (!mapping) return;
-    setSelectedKillId(matchKill.id ?? null);
-    setActivePerspective(mapping);
+  function openCard(card: MatchVideoCard) {
+    setActiveMatchId(card.matchId);
+    setSelectedKillId(card.kill.id ?? null);
+    setActivePerspective(card.perspective);
     setSeekNonce((n) => n + 1);
-  }
-
-  async function handleDiscover() {
-    if (!selectedMatchId) return;
-    setDiscovering(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const res = await fetch(
-        `/api/pov/matches/${encodeURIComponent(selectedMatchId)}/discover`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ leadInSeconds }),
-        },
-      );
-      const json = (await res.json()) as {
-        ok: boolean;
-        detail?: MatchDetailView;
-        result?: { warnings?: string[]; vodsMatched?: number; mappedKills?: number };
-        error?: string;
-      };
-      if (json.detail) setDetail(json.detail);
-      if (json.result?.warnings?.length) {
-        setMessage(json.result.warnings.join(" "));
-      } else if (json.result) {
-        setMessage(
-          `Found ${json.result.vodsMatched ?? 0} covering VOD(s) and mapped ${json.result.mappedKills ?? 0} kill timestamp(s).`,
-        );
-      }
-      if (!json.ok && json.error) setError(json.error);
-      await loadLibrary(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "VOD discovery failed.");
-    } finally {
-      setDiscovering(false);
-    }
-  }
-
-  async function handleAddAnchor(linkId: number, matchElapsedMs: number, vodTimestamp: string) {
-    setError(null);
-    setMessage(null);
-    const res = await fetch(`/api/pov/sync/${linkId}/anchors`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ matchElapsedMs, vodTimestamp, leadInSeconds }),
-    });
-    const json = (await res.json()) as {
-      ok: boolean;
-      error?: string;
-      detail?: MatchDetailView;
-    };
-    if (!json.ok) {
-      setError(json.error || "Failed to save sync anchor.");
-      return;
-    }
-    if (json.detail) {
-      setDetail(json.detail);
-      setMessage("Sync calibration anchor saved and kill timestamps updated.");
-    }
-  }
-
-  async function handleAddManualVod(payload: {
-    participantPuuid: string;
-    vodUrl: string;
-    channelName?: string;
-    vodMatchStartTimestamp?: string;
-  }) {
-    if (!selectedMatchId) return;
-    setError(null);
-    setMessage(null);
-    const res = await fetch("/api/pov/vods/manual", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        matchId: selectedMatchId,
-        ...payload,
-        leadInSeconds,
-      }),
-    });
-    const json = (await res.json()) as {
-      ok: boolean;
-      error?: string;
-      detail?: MatchDetailView;
-      recomputed?: { mappedKillsCount?: number };
-    };
-    if (!json.ok) {
-      setError(json.error || "Could not add VOD URL.");
-      return;
-    }
-    if (json.detail) {
-      setDetail(json.detail);
-      const firstPlayable =
-        json.detail.kills.find((k) => k.perspectives.length > 0) ?? null;
-      if (firstPlayable) {
-        setSelectedKillId(firstPlayable.id ?? null);
-        setActivePerspective(firstPlayable.perspectives[0] ?? null);
-        setSeekNonce((n) => n + 1);
-      }
-      setMessage(
-        `Added VOD and mapped ${json.recomputed?.mappedKillsCount ?? 0} kill timestamp(s). Click any kill to jump -${leadInSeconds}s.`,
-      );
-    }
-    await loadLibrary(false);
   }
 
   return (
     <div className="app-shell">
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <AppHeader
           theme={theme}
           onTheme={(next) => {
@@ -313,101 +233,66 @@ export default function PovFinderClient() {
           active="pov"
         />
 
+        {/* Minimalist Search Bar */}
         <section className="glass hero-card rounded-2xl p-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-2)]">
-                Community POV Finder
-              </p>
-              <h2 className="display mt-1 text-2xl font-semibold">
-                Watch your confirmed kills from streamers&apos; Twitch VODs
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
-                Strictly tracks your kills against opposing players, prioritizes enemy perspectives, and seeks{" "}
-                {leadInSeconds} seconds before each elimination.
-              </p>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void loadLibrary(true);
-              }}
-              className="flex flex-wrap items-center gap-2"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSearch();
+            }}
+            className="flex flex-wrap items-center gap-3"
+          >
+            <input
+              type="text"
+              value={riotIdInput}
+              onChange={(e) => setRiotIdInput(e.target.value)}
+              placeholder="Name#Tag"
+              className="min-w-[200px] flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-4 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--muted)]"
+            />
+            <select
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              className="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 text-sm uppercase text-[var(--text)]"
             >
-              <input
-                type="text"
-                value={riotIdInput}
-                onChange={(e) => setRiotIdInput(e.target.value)}
-                placeholder="Name#Tag"
-                className="w-48 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]"
-              />
-              <select
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                className="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 text-sm uppercase text-[var(--text)]"
-              >
-                {REGIONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                disabled={loadingMatches}
-                className="btn-primary rounded-xl px-4 py-2 text-sm"
-              >
-                {loadingMatches ? "Syncing…" : "Sync matches"}
-              </button>
-              <button
-                type="button"
-                disabled={loadingMatches}
-                onClick={() => void loadLibrary(false)}
-                className="nav-pill"
-              >
-                Load cached
-              </button>
-            </form>
-          </div>
-
-          {!twitchConfigured && (
-            <div className="mt-4 rounded-xl border border-[var(--line)] bg-white/[0.04] px-3.5 py-2.5 text-xs text-[var(--muted)]">
-              <span className="font-semibold text-[var(--text)]">No Twitch API key needed:</span>{" "}
-              paste any direct <span className="text-[var(--text)]">Twitch VOD URL</span>,{" "}
-              <span className="text-[var(--text)]">YouTube URL</span>, or load a{" "}
-              <span className="text-[var(--text)]">local video file</span> directly in the player. (Optional: add{" "}
-              <code>TWITCH_CLIENT_ID</code> / <code>TWITCH_CLIENT_SECRET</code> later for automatic Twitch VOD discovery.)
-            </div>
-          )}
+              {REGIONS.map((r) => (
+                <option key={r} value={r}>
+                  {r.toUpperCase()}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              disabled={searching}
+              className="btn-primary rounded-xl px-6 py-2.5 text-sm"
+            >
+              {searching ? "Searching…" : "Search"}
+            </button>
+          </form>
 
           {error && (
-            <div className="mt-4 rounded-xl border border-[var(--bad)]/40 bg-[var(--bad)]/10 px-3.5 py-2.5 text-xs text-[var(--bad)]">
-              {error}
-            </div>
+            <p className="mt-3 text-xs text-[var(--bad)]">{error}</p>
           )}
-
-          {message && (
-            <div className="mt-4 rounded-xl border border-[var(--line)] bg-white/[0.04] px-3.5 py-2.5 text-xs text-[var(--text)]">
-              {message}
-            </div>
+          {statusText && !error && (
+            <p className="mt-3 text-xs text-[var(--muted)]">{statusText}</p>
           )}
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <aside>
-            <MatchLibrary
-              matches={matches}
-              selectedMatchId={selectedMatchId}
-              onSelect={(matchId) => {
-                setSelectedMatchId(matchId);
-                void loadMatchDetail(matchId);
-              }}
-              content={content}
-            />
-          </aside>
-
-          <main className="min-w-0 space-y-6">
+        {/* Active Video Player (appears when a card is clicked) */}
+        {selectedKill && activePerspective && (
+          <section className="space-y-2">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveMatchId(null);
+                  setSelectedKillId(null);
+                  setActivePerspective(null);
+                }}
+                className="nav-pill text-xs"
+              >
+                Close player
+              </button>
+            </div>
             <TwitchVodPlayer
               selectedKill={selectedKill}
               activePerspective={activePerspective}
@@ -421,42 +306,124 @@ export default function PovFinderClient() {
                 setSeekNonce((n) => n + 1);
               }}
               onPrevKill={() => {
-                if (playableIndex > 0) handleSelectKill(playableKills[playableIndex - 1]);
+                if (playableIndex > 0) {
+                  const prev = playableKills[playableIndex - 1];
+                  setSelectedKillId(prev.id ?? null);
+                  setActivePerspective(prev.perspectives[0] ?? null);
+                  setSeekNonce((n) => n + 1);
+                }
               }}
               onNextKill={() => {
                 if (playableIndex >= 0 && playableIndex < playableKills.length - 1) {
-                  handleSelectKill(playableKills[playableIndex + 1]);
+                  const next = playableKills[playableIndex + 1];
+                  setSelectedKillId(next.id ?? null);
+                  setActivePerspective(next.perspectives[0] ?? null);
+                  setSeekNonce((n) => n + 1);
                 }
               }}
               hasPrevKill={playableIndex > 0}
               hasNextKill={playableIndex >= 0 && playableIndex < playableKills.length - 1}
               seekNonce={seekNonce}
             />
+          </section>
+        )}
 
-            {detail ? (
-              <>
-                <MatchDetailsPanel
-                  detail={detail}
-                  onDiscover={() => void handleDiscover()}
-                  discovering={discovering}
-                  onAddAnchor={handleAddAnchor}
-                  onAddManualVod={handleAddManualVod}
-                  onSelectPerspective={handleSelectPerspectiveFromDetails}
-                />
-                <KillTimeline
-                  kills={detail.kills}
-                  selectedKillId={selectedKillId}
-                  onSelectKill={handleSelectKill}
-                  content={content}
-                />
-              </>
-            ) : (
-              <div className="glass rounded-2xl p-6 text-sm text-[var(--muted)]">
-                Select a match from the Match Library to inspect participants, link Twitch channels, and browse confirmed kills.
-              </div>
-            )}
-          </main>
-        </div>
+        {/* Map-Grouped Video Grid — ONLY shows matches that have videos */}
+        {groups.length > 0 ? (
+          <div className="space-y-8">
+            {groups.map((group) => {
+              const dateText = group.match.startedAt
+                ? new Date(group.match.startedAt).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "";
+              const resultClass =
+                group.match.result === "win"
+                  ? "text-[var(--good)]"
+                  : group.match.result === "loss"
+                    ? "text-[var(--bad)]"
+                    : "text-[var(--muted)]";
+
+              return (
+                <section key={group.match.matchId} className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <MapThumb
+                      content={content}
+                      name={group.match.map}
+                      className="h-10 w-16 rounded-lg object-cover"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="display text-xl font-semibold">{group.match.map}</h2>
+                        <span className={`text-xs font-semibold uppercase ${resultClass}`}>
+                          {group.match.result}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--muted)]">
+                        {dateText} · {group.cards.length} clip{group.cards.length === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.cards.map((card) => {
+                      const isActive =
+                        activeMatchId === card.matchId &&
+                        selectedKillId === card.kill.id &&
+                        activePerspective?.matchVodLinkId === card.perspective.matchVodLinkId;
+                      return (
+                        <button
+                          key={`${card.kill.eventKey}-${card.perspective.matchVodLinkId}`}
+                          type="button"
+                          onClick={() => openCard(card)}
+                          className={`glass glass-hover flex flex-col gap-3 rounded-2xl p-4 text-left ${
+                            isActive ? "border-[var(--accent)]" : ""
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold">
+                              {card.perspective.channelDisplayName}
+                            </span>
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${
+                                card.perspective.isOpponentPerspective
+                                  ? "border-[var(--bad)]/40 bg-[var(--bad)]/12 text-[var(--bad)]"
+                                  : "border-[var(--good)]/40 bg-[var(--good)]/12 text-[var(--good)]"
+                              }`}
+                            >
+                              {card.perspective.isOpponentPerspective ? "Enemy" : "Team"}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <AgentPortrait content={content} name={card.kill.killerAgent} size={32} />
+                            <span className="text-xs text-[var(--muted)]">→</span>
+                            <AgentPortrait content={content} name={card.kill.victimAgent} size={32} />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium">
+                                Round {card.kill.roundNumber} · {card.kill.victimAgent}
+                              </p>
+                              <p className="font-mono text-[11px] text-[var(--muted)]">
+                                {msToClock(card.perspective.vodTimestampMs)}
+                              </p>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : hasSearched && !searching && !error ? (
+          <div className="glass rounded-2xl p-8 text-center text-sm text-[var(--muted)]">
+            No videos found yet.
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -1,6 +1,14 @@
 import type { CSSProperties } from "react";
 import { lookupAgent, lookupMap, lookupRank, type AbilityIcon, type ValorantContent } from "@/lib/valorant/content";
 
+function proxyValorantUrl(src?: string | null) {
+  if (!src) return null;
+  if (src.startsWith("https://media.valorant-api.com/")) {
+    return `/api/valorant-img?url=${encodeURIComponent(src)}`;
+  }
+  return src;
+}
+
 function Media({
   src,
   alt,
@@ -12,17 +20,17 @@ function Media({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  if (!src) {
+  const resolved = proxyValorantUrl(src);
+  if (!resolved) {
     return <span className={`inline-block rounded-md bg-white/8 ${className ?? ""}`} style={style} />;
   }
   return (
     <img
-      src={src}
+      src={resolved}
       alt={alt}
       className={className}
       style={style}
       loading="lazy"
-      referrerPolicy="no-referrer"
     />
   );
 }
@@ -136,7 +144,11 @@ export function AbilityCasts({
           className="inline-flex items-center gap-1 text-[11px] text-[var(--muted)]"
         >
           {ability.icon ? (
-            <img src={ability.icon} alt={ability.name} className="h-4 w-4 object-contain opacity-90" />
+            <img
+              src={proxyValorantUrl(ability.icon) ?? ability.icon}
+              alt={ability.name}
+              className="h-4 w-4 object-contain opacity-90"
+            />
           ) : (
             <span className="font-mono text-[10px]">{SLOT_LABEL[ability.slot] ?? "?"}</span>
           )}
