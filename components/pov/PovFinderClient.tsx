@@ -129,9 +129,19 @@ export default function PovFinderClient() {
         if (!json.ok || !json.detail) return null;
         if (!json.detail.perspectives.length) return null;
 
+        const linkParticipant = new Map<number, string>();
+        for (const p of json.detail.perspectives) {
+          if (p.link.id && p.participant?.puuid) {
+            linkParticipant.set(p.link.id, p.participant.puuid);
+          }
+        }
+
         const cards: MatchVideoCard[] = [];
         for (const kill of json.detail.kills) {
           for (const perspective of kill.perspectives) {
+            const streamerPuuid = linkParticipant.get(perspective.matchVodLinkId);
+            // Only show kills I performed ON that streamer (never unrelated match kills)
+            if (streamerPuuid && kill.victimPuuid !== streamerPuuid) continue;
             cards.push({ matchId: match.matchId, kill, perspective });
           }
         }
